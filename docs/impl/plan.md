@@ -36,7 +36,7 @@ Personalize a new GitHub repository created from this template before starting p
   Replace the template setup instructions in the README with the project's own setup. Keep existing
   product requirements, planning rules, and quality gates. This task covers identity and packaging.
 - Data and artifact paths: `src/agent_py/`, `tests/`, `pyproject.toml`, `uv.lock`, `Makefile`,
-  `README.md`, `AGENTS.md`, `docs/`, and any other tracked scripts or configuration with
+  `make/`, `README.md`, `AGENTS.md`, `docs/`, and any other tracked scripts or configuration with
   project-specific references. Use the
   [record file naming rules](../guide/planning-workflow.md#record-file-naming)
   to name and index the task record under `docs/impl/records/`.

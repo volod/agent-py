@@ -17,6 +17,13 @@ make run
 The lockfile is committed. After changing dependencies in `pyproject.toml`, run `make lock` and
 include the resulting `uv.lock` change.
 
+## Make targets
+
+The root `Makefile` only sets the project root and includes the target groups under `make/`:
+`config.mk` holds shared variables and recipe helpers, and `gates.mk`, `env.mk`, `checks.mk`, and
+`docs.mk` each start a `##@` section. `make help` runs `make/help.awk`, which lists targets by
+section in include order. Add a target to the group it belongs to, with a `## description`.
+
 ## Quality workflows
 
 `make ci` is the required fast gate. GitHub Actions runs its explicit alias, `make ci-github`, on

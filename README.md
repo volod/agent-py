@@ -90,6 +90,7 @@ docs/impl/current/         delivered behavior
 docs/impl/records/         task contracts and acceptance evidence
 docs/guide/                contributor workflows
 scripts/shared/            shared shell environment helpers
+make/                      Make target groups included by the Makefile
 .github/workflows/         required CI
 ```
 
