@@ -13,7 +13,10 @@ def test_repository_specification_and_plan_agree() -> None:
 
 
 def test_a_healthy_planned_capability_and_task_agree(tmp_path: Path) -> None:
-    assert integrity_findings(write_project(tmp_path)) == []
+    plan = plan_with(
+        task_block(), task_block("audit-feature", requires=("build-feature",), audit=True)
+    )
+    assert integrity_findings(write_project(tmp_path, plan=plan)) == []
 
 
 @pytest.mark.parametrize(

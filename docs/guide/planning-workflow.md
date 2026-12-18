@@ -1,6 +1,8 @@
 # Planning Workflow Guide
 
 The documentation lifecycle keeps product intent, future work, and available behavior separate.
+For a new repository start with [the owner interviews and first plan](project-start.md).
+Use the [worked group](plan-example.md) for a complete spec and plan example.
 
 ## Choose the work contract
 
@@ -33,6 +35,27 @@ agent:
 
 - `BLOCKED BY HUMAN`: an agent can prepare support, but a human-provided artifact gates completion.
 - `HUMAN-GATED`: the outcome is human judgment, authorization, private access, or spend approval.
+
+### Hand work to a human
+
+Use the same lane for tasks a human performs entirely. For an input use `BLOCKED BY HUMAN`.
+For a decision or a privileged action use `HUMAN-GATED`. Make the handoff explicit.
+
+1. In `Dependencies` name the responsible role, the exact input or authority and what the agent
+   may prepare. Give work an agent can finish first its own task when useful.
+2. In `Execution path` give the human concrete steps, a safe example, where to act and where
+   to return the decision or sanitized result. For a fully manual task state that the agent
+   only checks the handoff. Keep credentials and private data out of the repository.
+3. In `Acceptance gates` state the pass and refusal conditions. Record who acted, what revision
+   or scope they approved and how the result was verified. Silence, a proposal or a successful
+   dry run cannot stand in for a decision. If the person refuses, resolve the issue with them
+   or revise scope explicitly. Keep dependent tasks waiting until the gate is satisfied.
+
+For instance, an agent can supply a migration rehearsal and recovery instructions. The operator
+alone may run the live change in the authorized window, verify counts and report the result.
+Make the live action its own human task and make rollout depend on it.
+
+### Research
 
 Add `Research: yes` when the path is uncertain and a well-supported negative result is acceptable.
 Research tasks still need scope and acceptance criteria. A negative result, including "not at this
@@ -78,8 +101,32 @@ Describe the unresolved operator problem in present or future tense.
 - Documentation target: [Current-state area](../impl/current.md#areas).
 ```
 
-The plan integrity gate requires every field. Human-lane tasks use a human-lane status. Optional work
-follows required work within its capability.
+The plan integrity gate requires every field shown. Start values on the field line. Keep
+`Requires` on one line and omit it when empty. Write optional headings like
+`#### refine-output (optional)`. Human-lane tasks use a human-lane status. Optional work follows
+required work within its capability. Add the closing audit below when creating a group.
+
+## Group audits
+
+Group all tasks serving the same capability across both lanes. End required work with an
+independent spec audit and a quality audit. The last task owns both verdicts. Include this
+additional field on that task only, with instructions specific to the capability.
+
+```markdown
+- Requires: `audit-stock-spec`
+- Group audit: Use a different model or reasoning effort to verify spec coverage and code quality.
+```
+
+List the final prerequisites from every parallel path. The closing task must depend directly or
+transitively on all other required work for that capability, including human decisions. The
+dependency graph sets the order across lanes. If optional work exists, give it a separate
+optional closing audit that waits on that work and the required audit while open. Keep required
+work independent of optional tasks. Repeat the rule when extending a shipped capability.
+
+Use `CLEAR` for a review the assigned independent reviewer can perform locally. If the owner must
+arrange access or supply a verdict, use the human lane. Follow the
+[review prompts and evidence rules](delivery.md#independent-group-audits). For a failed audit,
+add any prerequisite fixes before it and update `Requires`. Keep downstream work blocked.
 
 ## Ordering
 
@@ -111,14 +158,18 @@ Before reporting completion:
 1. Capture the initial counts with `make plan-status` before editing the plan.
 2. Run the declared acceptance checks. Record exact commands, results, and any outstanding gate.
    A declared research negative can satisfy acceptance when the evidence supports it.
-3. Update current-state docs with interfaces, locations, verification methods, and durable findings.
+3. Update current-state docs for available behavior with interfaces, locations, verification
+   methods and durable findings. For design-only work update the design and record.
 4. For a research task that closes negative, add its section to the
    [closed-research register](../impl/future-research.md) in the same change that removes the task
    from the plan, and link the section from the record. A task that reopened a closed question
    rewrites or removes that section as described in [Closed research](#closed-research).
-5. Remove the accepted task and its ID from downstream `Requires` fields. Add links to current
-   facts in `Dependencies` where useful. Mark a newly available capability `shipped` and link its current
-   documentation.
+5. Remove the accepted task and its ID from downstream `Requires` fields. Drop empty fields and
+   empty group headings. Keep both lanes. Link current facts in `Dependencies` where useful.
+   Keep a new capability `planned` until its required audit passes and the promised behavior
+   exists. Then mark it `shipped` and link its current documentation in the same change. If
+   research rules out the capability, agree on a spec revision and remove any abandoned row
+   with the last task. Never mark an unavailable capability shipped.
 6. Run `make ci` on the resulting tree, including documentation links and spec-plan integrity.
    Capture the final counts and close the record when all gates pass.
 7. Review the diff and report verification, count changes, affected capabilities, and open gates.

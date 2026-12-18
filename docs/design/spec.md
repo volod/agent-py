@@ -75,6 +75,13 @@ The package exposes typed distribution, import-package, and version metadata. Th
 command provides a minimal installed-path smoke test and a stable seam for replacing the starter
 identity with the real product's first interface.
 
+In a fresh copy the owner first approves a product specification, created from discovery or
+audited against supplied material. The [project start guide](../guide/project-start.md) explains
+how to keep proposed capability IDs in the design until the second task pairs registry rows with
+open work. The second task adapts the identity, layout and agent policy to that specification
+and produces the first reviewed product plan. Both decisions require the owner. Product work
+starts after acceptance of the second task.
+
 Boundary: the command reports identity only. It does not define configuration, service health,
 deployment readiness, or product-domain behavior.
 
@@ -101,6 +108,14 @@ An optional `Requires` field declares open task prerequisites across either lane
 skip tasks waiting on these prerequisites and rank the remaining tasks by required status, then
 registry and document order. Contributors verify external or manual prerequisites from the task.
 
+For each capability with work, the required tasks end with an independent audit of specification
+coverage and code quality. Optional work has its own closing audit so it cannot delay required
+acceptance. In each set, exactly one task carries a non-empty `Group audit` instruction and waits
+on every other task in the set, directly or transitively across lanes. An optional audit also
+waits for the required audit while it is open. A different model or reasoning effort reviews the
+group in a fresh context. The owner checks reviewer independence, evidence and resolution of
+findings. An unresolved audit keeps the group open.
+
 Boundary. The checks establish structural agreement. Product value, the strength of acceptance
 criteria, completion evidence, and external prerequisites require contributor judgment. The
 register check sees section headings, parts, and task references. Whether a reopening condition is
@@ -109,19 +124,20 @@ budget, stay reviewer judgment. The register is history by design, so the plan's
 check does not apply to it.
 
 Evaluation. Fixtures exercise broken links, unknown capabilities, missing fields, wrong lanes,
-invalid order, unknown and cyclic prerequisites, and scheduling across lanes. A malformed plan
-fails with actionable diagnostics and the summary withholds scheduling suggestions. A valid plan
-can report that every task in a lane is waiting. Register fixtures reject malformed headings,
-closed questions that are still open tasks, missing or empty parts, and reopening tasks that are
-not open. An empty register and a complete register pass. A research task that closes negative
+invalid order, unknown and cyclic prerequisites, missing or premature group audits, and scheduling
+across lanes. A malformed plan fails with actionable diagnostics and the summary withholds
+scheduling suggestions. A valid plan can report that every task in a lane is waiting.
+Register fixtures reject malformed headings, closed questions that are still open tasks,
+missing or empty parts, and reopening tasks that are not open. An empty register and a complete
+register pass. A research task that closes negative
 meets its gate when its record holds the evidence and its register section states what would
 reopen the question.
 
 ## Capability Registry
 
-Every product capability appears here exactly once. Status is `planned` when the capability is
-specified and has open plan work, or `shipped` when current-state documentation describes its
-available implementation. Capabilities that the starter template provides are described in the
+Register each capability once, together with its first tasks. A new capability stays `planned`
+until the required audit passes and current-state documentation describes its available
+implementation. Then mark it `shipped`. Capabilities that the starter template provides appear in the
 [contributor guide](../guide/README.md) instead, so a new project's current-state area starts empty
 and holds only its own product behavior. A shipped capability may still have optional extension
 work.
@@ -134,7 +150,7 @@ upstream before downstream.
 | --- | --- | --- | --- | --- |
 | 1 | `reproducible-environment` | shipped | A fresh locked environment reaches the complete CI gate without manual repair | [Development guide](../guide/development.md) |
 | 2 | `project-identity` | shipped | Import, CLI, and distribution-build tests agree on the starter identity | [Starter identity](../guide/development.md#starter-identity) |
-| 3 | `documentation-integrity` | shipped | Link, registry-plan, task-lane, metadata, ordering, prerequisites, forward-language, and closed-research register checks pass over fixtures and the repository tree | [Documentation checks](../guide/development.md#documentation-checks) |
+| 3 | `documentation-integrity` | shipped | Link, registry-plan, lane, metadata, ordering, prerequisite, group audit, forward-language and closed-research checks pass on fixtures and the repository tree | [Documentation checks](../guide/development.md#documentation-checks) |
 
 ## Extending This Specification
 
@@ -144,10 +160,10 @@ scope growth. Use this lifecycle in order:
 1. State the problem in operator or domain terms.
 2. Amend the owning section of this specification, including what the capability does not do.
 3. Declare the measurement, acceptance signal, and valid negative result before implementation.
-4. Add a `planned` registry row with that evaluation.
-5. Put tasks under the capability in the implementation line; every task declares `Serves`.
+4. Add a `planned` registry row with that evaluation together with its forward tasks.
+5. Order tasks by capability, declare `Serves` and finish each group with an independent audit.
 6. Build and evaluate, document available behavior under current state, remove finished plan scope,
-   and change the registry row to `shipped` with its implementation link. Follow the
+   and after the required audit change the row to `shipped` with its implementation link. Follow the
    [completion workflow](../guide/planning-workflow.md#completion-transition) for the evidence and
    dependency handoff.
 
@@ -170,6 +186,8 @@ contract requires:
 - required tasks precede optional refinements within a capability;
 - explicit task prerequisites identify open tasks, form no cycles, and keep required work
   independent of optional refinements;
+- each required or optional set of work for a capability has a single closing group audit
+  that depends on all work it must review;
 - every closed-research section names a task that is no longer open, carries its four parts in
   order, and names only open tasks as reopening paths.
 

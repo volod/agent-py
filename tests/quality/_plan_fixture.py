@@ -17,14 +17,22 @@ def task_block(
     capability: str = "feature",
     status: str = "CLEAR",
     optional: bool = False,
+    requires: tuple[str, ...] = (),
+    audit: bool = False,
 ) -> str:
     suffix = " (optional)" if optional else ""
+    fields = []
+    if requires:
+        fields.append("- Requires: " + ", ".join(f"`{item}`" for item in requires))
+    if audit:
+        fields.append("- Group audit: Independently check spec and code quality.")
+    metadata = "".join(f"\n{line}" for line in fields)
     return f"""#### {identifier}{suffix}
 
 Describe future product behavior.
 
 - Serves: `{capability}` -- [Feature](../design/spec.md#feature)
-- Agent status: {status}
+- Agent status: {status}{metadata}
 - Dependencies: none.
 - User-visible outcome: A user can exercise the feature.
 - Scope boundary: The fixture path only; deployment is outside scope.
@@ -58,6 +66,6 @@ def write_project(root: Path, *, spec: str = SPEC, plan: str | None = None) -> P
     (root / "docs/design").mkdir(parents=True)
     (root / "docs/impl").mkdir(parents=True)
     (root / "docs/design/spec.md").write_text(spec, encoding="utf-8")
-    resolved_plan = plan if plan is not None else plan_with(task_block())
+    resolved_plan = plan if plan is not None else plan_with(task_block(audit=True))
     (root / "docs/impl/plan.md").write_text(resolved_plan, encoding="utf-8")
     return root

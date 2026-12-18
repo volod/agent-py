@@ -19,20 +19,45 @@ make bootstrap
 make plan-status
 ```
 
-### Give your agent the first task
+### Start with two owner decisions
 
-Open your coding agent in the new checkout and give it this prompt to start
-[`personalize-template-project`](docs/impl/plan.md#personalize-template-project).
+The [forward plan](docs/impl/plan.md) starts with two human-gated tasks. No agent task is ready
+yet. Bring an idea or an existing spec, one realistic example and a failure you want to avoid.
+Use the prompts below with Claude Code, Codex or another CLI. The
+[project start guide](docs/guide/project-start.md) includes optional gstack interviews and
+equivalent prompts without any installation.
 
-> Read `AGENTS.md` and complete `personalize-template-project` from `docs/impl/plan.md` before
-> starting product work. Resolve the project name and description from the existing spec or the
-> new GitHub repository's metadata.
-> Ask me for any missing details or conflicting choices. Rename the starter package, commands, and
-> their references, then verify the result and close the task through its record.
+**1. Create or audit the spec.** Give your agent the source material and this request.
 
-The task covers the distribution, imports, CLI entry points, lockfile, tests, tooling, and active
-documentation links. The agent updates the README for the new project and checks the installed
-package and commands.
+> Read AGENTS.md and start create-or-audit-spec in docs/impl/plan.md. If I have only an idea,
+> interview me. Otherwise audit my draft and preserve confirmed decisions. Show me the first
+> release, exclusions, technical risks and passing and failing examples. Wait for my approval
+> before closing the task. Leave the package and product code alone.
+
+**2. Customize the project and generate the plan.** After accepting the spec, check that
+`make plan-status` offers the second task. Tell the agent how you want to work.
+
+> Read AGENTS.md and start personalize-template-project. Use the approved spec to propose the
+> identity, package layout, agent rules and review workflow. Adapt the template and generate
+> docs/impl/plan.md with ordered capability groups, human handoffs and independent audits.
+> Show me the verification results and first ready task. Wait for my approval before closing.
+> Stop before product implementation.
+
+## Learning path for maintainers
+
+1. [Write a testable spec](docs/guide/project-start.md#approve-the-spec). Predict the result
+   of a normal input and a counterexample before reading any code.
+2. [Walk through a complete group](docs/guide/plan-example.md). Identify who supplies the
+   sample, who makes the decision and what each approval unlocks.
+3. [Review one task in a pull request](docs/guide/delivery.md#one-task-on-github). Compare
+   the spec with the diff, test failures, command output and CI results.
+4. [Plan a schema change](docs/guide/delivery.md#contracts-before-consumers). Decide what
+   data and consumers to protect and rehearse recovery before release.
+5. [Audit the whole group](docs/guide/delivery.md#independent-group-audits) with a different
+   model or reasoning effort. Require evidence for both spec coverage and code quality.
+
+Use the [practice exercises](docs/guide/delivery.md#learning-path-for-maintainers) to check
+your understanding and choose improvements as the project grows.
 
 ## Daily commands
 
@@ -72,8 +97,9 @@ capability registry and any dependent tasks as needed. [Planning workflow](docs/
 
 ## Agent support
 
-Keep shared rules for starting work, editing code, and verifying changes in the root policy.
-Codex and Cursor read it directly. [AGENTS.md](AGENTS.md)
+Keep shared rules for starting work, editing code, and verifying changes in
+[AGENTS.md](AGENTS.md). Codex and Cursor read it directly. For other tools, supply that file
+explicitly if necessary and ask the agent to summarize the rules before editing.
 
 Claude Code imports the root policy, and Gemini's entry file directs contributors to it.
 Keep these files focused on their integration. [CLAUDE.md](CLAUDE.md), [GEMINI.md](GEMINI.md),
