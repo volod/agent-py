@@ -1,5 +1,8 @@
 # Design
 
+Begin with [the spec worksheet and review prompts](../guide/project-start.md#approve-the-spec).
+Use the [worked example](../guide/plan-example.md) to trace an acceptance example into tasks.
+
 The [product specification](spec.md) is the living source of truth for product behavior. It includes
 the capability registry, the evaluation contract for each capability, explicit boundaries, and the
 process for adding capabilities discovered during implementation.

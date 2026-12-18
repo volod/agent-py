@@ -23,6 +23,9 @@ Tool-specific files contain only integration-specific routing.
   CLI handlers or top-level shell scripts.
 - Prefer cohesive modules and functions with small interfaces. Reuse existing code and avoid
   parallel implementations of one rule.
+- Define shared data contracts declaratively before consumers. Plan schema changes, recovery and
+  [compatibility](docs/guide/delivery.md#choose-a-compatibility-policy) around actual data and
+  promised interfaces. Remove temporary paths when their support window ends.
 - Aim to keep tracked Python and shell files at or below about 250 lines. Split only at a clear
   functional seam; cohesion is more important than the number.
 - Use named constants instead of unexplained literals and `logging` instead of `print()` in
@@ -44,6 +47,8 @@ Tool-specific files contain only integration-specific routing.
 ## Start work
 
 - Inspect `git status --short` and read the relevant specification, current docs, and tests.
+- For the starter tasks follow the [project start guide](docs/guide/project-start.md). Get owner
+  approval of the spec before customization and of the reviewed plan before product work.
 - For a named plan task, check its dependencies and acceptance gates and open a numbered
   [task record](docs/guide/planning-workflow.md#record-file-naming) before editing. When asked to
   pick work, use `make plan-status` and check any external or manual dependencies.
@@ -61,6 +66,10 @@ Tool-specific files contain only integration-specific routing.
   [task record](docs/impl/records/README.md). Remove accepted tasks from the
   [forward plan](docs/impl/plan.md), update dependent tasks and registry status as needed, and report
   before/after task counts and the capabilities affected.
+- Keep human decisions open until the authorized person supplies evidence. End every task group
+  with [independent audits](docs/guide/delivery.md#independent-group-audits) of spec coverage and
+  code quality in a fresh session with another model or reasoning effort. Keep blockers open
+  until fixes are verified. Mark new capabilities shipped only after required audits pass.
 - When research closes negative, add its section to the
   [closed-research register](docs/impl/future-research.md) in the same change.
 - Run relevant tests and `make ci`. Report failures and skipped gates explicitly. Leave unresolved

@@ -66,15 +66,19 @@ distribution metadata is unavailable. `src/agent_py/cli.py` owns argument parsin
 `agent-py info`, run by `make run`, logs the same identity as a packaging and executable-path smoke
 test. `tests/test_metadata.py` and `tests/test_cli.py` cover the API and command boundary.
 
-The first plan task, `personalize-template-project`, replaces this starter identity with the new
-project's own.
+Replace this identity during [project customization](project-start.md#customize-the-project)
+after the owner approves the specification.
 
 ## Documentation checks
 
 `plan_model.py` reads the capability registry and task metadata. `plan_integrity.py` checks group
 placement, lane statuses, required metadata, registry order, and forward-only language.
-`plan_dependencies.py` checks open task references across both lanes for unknown IDs, cycles, and
-required work that depends on optional work.
+`plan_dependencies.py` checks open task references across both lanes for unknown IDs, cycles and
+required work that depends on optional work. For each capability it checks that exactly one task
+closes each nonempty set of required or optional work. That task must have a nonempty
+[`Group audit` field](planning-workflow.md#group-audits) and a prerequisite path to every other
+task in the set. The optional audit must also wait on required work. The check sees the graph.
+Reviewers verify the two verdicts, independence and evidence.
 
 `make plan-status` and `agent-py-plan` use `plan_summary.py`. They count work and surface lane
 priority after filtering tasks whose explicit prerequisites are still open. Contributors verify
@@ -113,3 +117,6 @@ Use repository checks to enforce testable rules and keep detailed procedures in 
 - Cursor Agent uses the root policy directly. Projects copied from the template can add scoped
   project rules for directory-specific guidance. [Cursor rules](https://cursor.com/docs/rules)
 - [GEMINI.md](../../GEMINI.md) routes Gemini contributors to the shared policy.
+- For another CLI, include a request to read `AGENTS.md` in the opening prompt or reference it
+  from a tool-specific instruction file. Verify the agent can state the current constraints
+  and handoff rules. Keep product-specific steering in the shared policy.
