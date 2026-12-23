@@ -1,5 +1,7 @@
 import logging
 
+import pytest
+
 from agent_py.cli import build_parser, main
 
 
@@ -13,3 +15,11 @@ def test_info_command_logs_the_project_identity(caplog) -> None:  # type: ignore
     assert main(["info"]) == 0
     assert "agent-python-project" in caplog.text
     assert "agent_py" in caplog.text
+
+
+def test_a_missing_command_is_a_usage_error(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as stopped:
+        main([])
+
+    assert stopped.value.code == 2
+    assert "required: command" in capsys.readouterr().err

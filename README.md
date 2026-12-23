@@ -68,10 +68,12 @@ your understanding and choose improvements as the project grows.
 | `make run` | Run the starter CLI |
 | `make test` | Run the unit test suite |
 | `make coverage` | Run tests with the coverage gate |
-| `make format` | Apply Ruff formatting |
+| `make format` | Apply Ruff formatting and format changed Markdown |
+| `make format-md` | Rewrap long paragraphs in the Markdown files that differ from the last commit |
 | `make ci` | Run required local and CI checks |
-| `make quality` | Run CI checks, coverage, Markdown lint, and package build |
+| `make quality` | Run CI checks, coverage, and package build |
 | `make plan-status` | Count tasks and show lane priorities after checking open-task prerequisites |
+| `make plan-task TASK=<id>` | Print one open task with its rules, dependencies, and specification section |
 | `make lint-spec-plan` | Check the capability registry, plan, and closed-research register |
 | `make lint-doc-links` | Check relative Markdown files and anchors |
 | `make quality-report` | Report files over the soft size limit |

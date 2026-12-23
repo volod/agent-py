@@ -83,6 +83,55 @@ def test_shipped_capability_requires_a_current_link(tmp_path: Path) -> None:
     assert any("no current-documentation link" in finding for finding in findings)
 
 
+@pytest.mark.parametrize(
+    ("old", "new", "expected"),
+    [
+        ("| 2 | `feature`", "| 2 | `foundation`", "`foundation`: listed twice"),
+        ("| planned |", "| someday |", "`feature`: status 'someday' is not one of"),
+        ("| Fixture behavior passes |", "| - |", "`feature`: no evaluation declares"),
+        ("| Fixture behavior passes |", "| |", "`feature`: no evaluation declares"),
+    ],
+)
+def test_invalid_registry_row_is_named(tmp_path: Path, old: str, new: str, expected: str) -> None:
+    root = write_project(tmp_path, spec=SPEC.replace(old, new))
+
+    assert any(expected in finding for finding in integrity_findings(root))
+
+
+def test_specification_without_registry_rows_is_reported(tmp_path: Path) -> None:
+    root = write_project(tmp_path, spec="# Design\n")
+
+    assert integrity_findings(root) == ["docs/design/spec.md: no capability registry rows found"]
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "expected"),
+    [
+        ("### Feature -- `feature`\n", "", "`build-feature`: task has no capability group"),
+        ("- Serves: `feature` --", "- Serves: feature --", "no valid `Serves` capability id"),
+        ("- Serves: `feature`", "- Serves: `foundation`", "serves `foundation` under `feature`"),
+        ("## Agent Implementation Tasks", "## Later", "outside a recognized plan lane"),
+        (
+            "## Agent Implementation Tasks",
+            "## Later",
+            "missing required lane 'Agent Implementation Tasks'",
+        ),
+    ],
+)
+def test_misplaced_task_is_named(tmp_path: Path, old: str, new: str, expected: str) -> None:
+    root = write_project(tmp_path, plan=plan_with(task_block(audit=True)).replace(old, new))
+
+    assert any(expected in finding for finding in integrity_findings(root))
+
+
+def test_duplicate_task_id_is_reported(tmp_path: Path) -> None:
+    root = write_project(tmp_path, plan=plan_with(task_block(), task_block()))
+
+    findings = integrity_findings(root)
+
+    assert "docs/impl/plan.md: `build-feature`: task id is duplicated" in findings
+
+
 def test_forward_plan_rejects_history_and_dates(tmp_path: Path) -> None:
     plan = plan_with(task_block()).replace(
         "Describe future product behavior.",

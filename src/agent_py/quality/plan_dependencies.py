@@ -45,7 +45,7 @@ def _audit_scope(audit: Task, graph: dict[str, list[str]]) -> set[str]:
 def _audit_findings(work: list[Task], scope: list[Task], graph: dict[str, list[str]]) -> list[str]:
     if not work:
         return []
-    audits = [task for task in work if "group audit" in task.fields]
+    audits = [task for task in work if task.is_group_audit]
     if len(audits) != 1 or not audits[0].fields["group audit"]:
         kind = "optional" if work[0].optional else "required"
         return [f"`{work[0].group}`: {kind} work needs exactly one non-empty `Group audit`"]
