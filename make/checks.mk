@@ -4,9 +4,10 @@
 .PHONY: format format-check lint typecheck test coverage complexity-gate shell-lint-gate \
 	quality-report
 
-format: ## Format production code and tests with Ruff
+format: ## Format production code and tests with Ruff, and changed Markdown
 	@"$(VENV)/bin/ruff" format src tests
 	@"$(VENV)/bin/ruff" check --fix src tests
+	@$(MAKE) --no-print-directory format-md
 
 format-check: ## Check Python formatting without changing files
 	@"$(VENV)/bin/ruff" format --check src tests

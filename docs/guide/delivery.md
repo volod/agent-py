@@ -12,18 +12,21 @@ that work. Follow the [Git rules](../../AGENTS.md#development-guardrails) for co
 and history changes.
 
 1. **Select.** Start from the updated default branch. Inspect `git status --short` and
-   `make plan-status`. Read the task, owning spec, current behavior, dependencies and tests.
+   `make plan-status`. Read the task, owning spec and dependencies with
+   `make plan-task TASK=<id>`, then the current behavior and tests.
    Verify any manual input. Pick a small descriptive branch such as `validate-stock-counts`.
    Open the numbered task record with the original contract and counts.
 2. **Predict.** Write down what you expect before seeing the implementation. Pick a normal case,
    an edge case and an error. For the [inventory example](plan-example.md), predict what zero
    and minus one will do. Ask which state must stay unchanged on failure. Resolve differences
    in the spec and plan before coding. A changed promise needs renewed owner agreement.
+   List these cases as the [failure cases](planning-workflow.md#failure-cases) in the task record.
 3. **Implement.** Give the agent just this task. Ask for a failing test that exposes the gap,
    the smallest coherent change and a rerun. Check the real entry point and the failure path
    yourself. Inspect `git diff`, staged changes and new files. Look for hidden defaults,
    duplicate rules, new dependencies, unrelated cleanup and gaps in test assertions.
-4. **Prove.** Gather the declared evidence and follow the
+4. **Prove.** Gather the declared evidence. The agent runs the [task review](task-review.md) of a
+   code task in a fresh subagent and resolves its findings. Then follow the
    [completion transition](planning-workflow.md#completion-transition) on the branch.
    Run `make ci` on the proposed final tree and `git diff --check`. Report failures and skips.
    Keep an unmet task open. An open draft PR can collect feedback while it waits.

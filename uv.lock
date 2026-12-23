@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -14,6 +14,7 @@ source = { editable = "." }
 [package.optional-dependencies]
 dev = [
     { name = "complexipy" },
+    { name = "markdown-it-py" },
     { name = "mypy" },
     { name = "pymarkdownlnt" },
     { name = "pytest" },
@@ -26,6 +27,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "complexipy", marker = "extra == 'dev'", specifier = "==6.0.0" },
+    { name = "markdown-it-py", marker = "extra == 'dev'", specifier = ">=4,<5" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.15,<2" },
     { name = "pymarkdownlnt", marker = "extra == 'dev'", specifier = ">=0.9.32,<1" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8,<10" },

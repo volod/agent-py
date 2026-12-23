@@ -51,6 +51,11 @@ class Task:
         value = self.fields.get("agent status")
         return value.strip().upper() if value else None
 
+    @property
+    def is_group_audit(self) -> bool:
+        """Report whether the task is the closing audit of its group."""
+        return "group audit" in self.fields
+
 
 def _cells(line: str) -> list[str] | None:
     matched = _ROW.match(line.strip())

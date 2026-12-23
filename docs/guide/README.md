@@ -8,4 +8,6 @@
   documentation checks, and agent adapters that come with the template.
 - [Planning workflow](planning-workflow.md) covers capability discovery, task lanes, ordering, the
   transition from forward plan to current state, and closing or reopening research questions.
+- [Task review](task-review.md) covers the independent review of each code task before acceptance:
+  when it applies, how an agent starts it, what the reviewer checks and how findings close.
 - [Worked example](plan-example.md) shows both lanes and two closing audits for one capability.
