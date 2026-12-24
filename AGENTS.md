@@ -31,8 +31,11 @@ Tool-specific files contain only integration-specific routing.
 - Use named constants instead of unexplained literals and `logging` instead of `print()` in
   production code.
 - Runtime output belongs under `$DATA_DIR/<method>/<run-id>/`, never inside `src/`.
-- Shared shell behavior belongs in `scripts/shared/common.sh`. Every tracked shell function must
-  use the `apy_` prefix because sourced functions share one namespace.
+- Shared shell behavior belongs in `scripts/shared/common.sh`. Every function in a sourced shell
+  file must use the `apy_` prefix because sourced functions share one namespace.
+- `scripts/human/` holds [owner helpers](docs/guide/development.md#owner-helpers) such as
+  `make gitct` and `make agent`. They are general tooling with plain names and no tests. Agents do
+  not run them; they commit and push only when asked.
 
 ## Tests and quality
 
@@ -79,6 +82,9 @@ Tool-specific files contain only integration-specific routing.
   with [independent audits](docs/guide/delivery.md#independent-group-audits) of spec coverage and
   code quality in a fresh session with another model or reasoning effort. Keep blockers open
   until fixes are verified. Mark new capabilities shipped only after required audits pass.
+- Note findings outside the task scope as [discovered work](docs/guide/planning-workflow.md#discovered-work)
+  in the task record while working, and turn each into a forward task, a register section, or a
+  recorded drop before the task closes.
 - When research closes negative, add its section to the
   [closed-research register](docs/impl/future-research.md) in the same change.
 - Run relevant tests and `make ci`. Report failures and skipped gates explicitly. Leave unresolved

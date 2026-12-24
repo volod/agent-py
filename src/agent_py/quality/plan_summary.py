@@ -9,6 +9,7 @@ from pathlib import Path
 
 from agent_py.quality.plan_brief import UnknownTaskError, task_brief
 from agent_py.quality.plan_dependencies import prerequisites
+from agent_py.quality.plan_diff import PlanRevisionError, plan_diff_lines
 from agent_py.quality.plan_integrity import PLAN_DOC, integrity_findings
 from agent_py.quality.plan_model import (
     AGENT_SECTION,
@@ -16,6 +17,7 @@ from agent_py.quality.plan_model import (
     Task,
     read_tasks,
 )
+from agent_py.quality.plan_prompt import LANE_SECTIONS, task_prompt
 from agent_py.quality.project_root import discover_project_root
 
 _LOG = logging.getLogger(__name__)
@@ -24,19 +26,32 @@ _LOG = logging.getLogger(__name__)
 INVALID_PLAN_MESSAGE = "plan is invalid; run make lint-spec-plan"
 
 
-def _lane_priority(tasks: list[Task], section: str) -> str:
-    lane_tasks = [task for task in tasks if task.section == section]
-    candidates = (task for task in lane_tasks if not prerequisites(task))
+def _next_task(tasks: list[Task], section: str) -> Task | None:
+    candidates = (task for task in tasks if task.section == section and not prerequisites(task))
     # Validated document order preserves registry order between tasks of equal priority.
-    task = min(candidates, key=lambda task: task.optional, default=None)
+    return min(candidates, key=lambda task: task.optional, default=None)
+
+
+def _lane_priority(tasks: list[Task], section: str) -> str:
+    task = _next_task(tasks, section)
     if task is None:
-        return "all waiting on prerequisites" if lane_tasks else "none"
+        lane_has_tasks = any(other.section == section for other in tasks)
+        return "all waiting on prerequisites" if lane_has_tasks else "none"
     optional = " (optional)" if task.optional else ""
     return f"{task.identifier}{optional} [{task.group}]"
 
 
+def _prompt_lines(tasks: list[Task]) -> list[str]:
+    lines: list[str] = []
+    for lane, section in LANE_SECTIONS.items():
+        task = _next_task(tasks, section)
+        if task is not None:
+            lines += ["", f"next {lane} prompt:", task_prompt(task.identifier, section)]
+    return lines
+
+
 def summary_lines(project_root: Path) -> list[str]:
-    """Render lane counts and priority among tasks without open task prerequisites after validating the plan."""
+    """Render lane counts, lane priority and next-task prompts after validating the plan."""
     if integrity_findings(project_root):
         return [INVALID_PLAN_MESSAGE]
 
@@ -54,7 +69,7 @@ def summary_lines(project_root: Path) -> list[str]:
         lines.append(f"statuses: {rendered}")
     lines.append(f"priority agent task: {_lane_priority(tasks, AGENT_SECTION)}")
     lines.append(f"priority human task: {_lane_priority(tasks, HUMAN_SECTION)}")
-    return lines
+    return lines + _prompt_lines(tasks)
 
 
 def _print_brief(project_root: Path, identifier: str) -> int:
@@ -68,18 +83,50 @@ def _print_brief(project_root: Path, identifier: str) -> int:
     return 0
 
 
+def _print_prompt(project_root: Path, lane: str) -> int:
+    if integrity_findings(project_root):
+        _LOG.error("ERROR: %s", INVALID_PLAN_MESSAGE)
+        return 1
+    section = LANE_SECTIONS[lane]
+    task = _next_task(read_tasks(project_root / PLAN_DOC), section)
+    if task is None:
+        _LOG.error("ERROR: no ready %s task; run make plan-status", lane)
+        return 1
+    # The prompt is the output of the command, so it can be passed to an agent CLI.
+    sys.stdout.write(f"{task_prompt(task.identifier, section)}\n")
+    return 0
+
+
+def _print_diff(project_root: Path, base: str | None) -> int:
+    try:
+        lines = plan_diff_lines(project_root, base)
+    except PlanRevisionError as error:
+        _LOG.error("ERROR: %s", error)
+        return 1
+    sys.stdout.write("".join(f"{line}\n" for line in lines))
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
-    """Print plan status, or one task brief, for maintainers and agents."""
+    """Print plan status, a task brief, a plan diff or the next task prompt."""
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     parser = argparse.ArgumentParser(description="summarize the forward implementation plan")
     parser.add_argument("--root", type=Path, default=None)
     commands = parser.add_subparsers(dest="command")
     task = commands.add_parser("task", help="print one open task with the context to start it")
     task.add_argument("identifier", metavar="ID", help="task ID from its plan heading")
+    prompt = commands.add_parser("prompt", help="print the session prompt for the next task")
+    prompt.add_argument("lane", nargs="?", default="agent", choices=list(LANE_SECTIONS))
+    diff = commands.add_parser("diff", help="list tasks removed, added and changed since BASE")
+    diff.add_argument("base", nargs="?", default=None, help="Git revision; default: branch start")
     args = parser.parse_args(argv)
     root = args.root.resolve() if args.root else discover_project_root()
     if args.command == "task":
         return _print_brief(root, args.identifier)
+    if args.command == "diff":
+        return _print_diff(root, args.base)
+    if args.command == "prompt":
+        return _print_prompt(root, args.lane)
     lines = summary_lines(root)
     for line in lines:
         _LOG.info("%s", line)

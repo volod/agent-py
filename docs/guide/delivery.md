@@ -44,6 +44,11 @@ A reusable request for the implementer follows.
 > first. Follow the record workflow, test success and failure, and show the diff and check
 > results. Pause on a missing decision or change of scope. Leave Git publication to me.
 
+For uninterrupted work, `make plan-status` prints a shorter request for the next ready task in each
+lane, and `make agent` starts an agent session on it that stays open for follow-up. It sends the
+agent to `make plan-task` and asks it to note
+[discovered work](planning-workflow.md#discovered-work) instead of widening the task.
+
 ## Contracts before consumers
 
 For shared data, define one declarative contract first. Pick an appropriate schema, typed model
