@@ -1,6 +1,8 @@
 import re
 from pathlib import Path
 
+from agent_py.quality.plan_model import HUMAN_SECTION
+from agent_py.quality.plan_prompt import task_prompt
 from agent_py.quality.plan_summary import main, summary_lines
 from tests.quality._plan_fixture import SPEC, plan_with, task_block, write_project
 
@@ -45,6 +47,9 @@ def test_owner_approval_unlocks_the_closing_task(tmp_path: Path) -> None:
         "statuses: HUMAN-GATED=2",
         "priority agent task: none",
         "priority human task: approve-spec [feature]",
+        "",
+        "next human prompt:",
+        task_prompt("approve-spec", HUMAN_SECTION),
     ]
     remaining = task_block("review-plan", status="HUMAN-GATED", audit=True)
     (root / "docs/impl/plan.md").write_text(plan_with(human_blocks=(remaining,)), encoding="utf-8")

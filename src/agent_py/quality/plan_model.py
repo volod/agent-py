@@ -88,12 +88,17 @@ def read_registry(spec: Path) -> list[Capability]:
 
 def read_tasks(plan: Path) -> list[Task]:
     """Read tasks in document order with their lane, group, and metadata."""
+    return parse_tasks(plan.read_text(encoding="utf-8"))
+
+
+def parse_tasks(content: str) -> list[Task]:
+    """Parse tasks from plan text, such as a revision read from Git."""
     tasks: list[Task] = []
     section = ""
     group = ""
     current: Task | None = None
     fenced = False
-    for line in plan.read_text(encoding="utf-8").splitlines():
+    for line in content.splitlines():
         if line.lstrip().startswith("```"):
             fenced = not fenced
             continue

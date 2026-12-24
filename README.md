@@ -43,6 +43,9 @@ equivalent prompts without any installation.
 > Show me the verification results and first ready task. Wait for my approval before closing.
 > Stop before product implementation.
 
+After that, `make plan-status` ends with a short session prompt for the next ready task in each
+lane. `make agent` starts an interactive agent session on the next agent task.
+
 ## Learning path for maintainers
 
 1. [Write a testable spec](docs/guide/project-start.md#approve-the-spec). Predict the result
@@ -72,8 +75,15 @@ your understanding and choose improvements as the project grows.
 | `make format-md` | Rewrap long paragraphs in the Markdown files that differ from the last commit |
 | `make ci` | Run required local and CI checks |
 | `make quality` | Run CI checks, coverage, and package build |
-| `make plan-status` | Count tasks and show lane priorities after checking open-task prerequisites |
+| `make plan-status` | Count tasks, show lane priorities, and print a session prompt for each ready lane |
 | `make plan-task TASK=<id>` | Print one open task with its rules, dependencies, and specification section |
+| `make plan-prompt LANE=agent` | Print only the session prompt for the next agent or human task |
+| `make gitnew <slug>` | Owner helper: update the default branch, delete merged branches and start the next numbered branch |
+| `make agent` | Owner helper: start an agent session on the next plan task (`A=codex`, `L=human`) |
+| `make review` | Owner helper: map the branch changes, task records and plan tasks for review |
+| `make trace <term>` / `make ask "<question>"` | Owner helpers: find where something appears, or ask a read-only agent with cited evidence |
+| `make gitct "<task name>"` | Owner helper: commit the whole tree as `<PREFIX> \| implemented <task name>`, push after confirmation and print the pull request link |
+| `make plan-diff` | List plan tasks removed, added and changed since the branch left `main` |
 | `make lint-spec-plan` | Check the capability registry, plan, and closed-research register |
 | `make lint-doc-links` | Check relative Markdown files and anchors |
 | `make quality-report` | Report files over the soft size limit |
