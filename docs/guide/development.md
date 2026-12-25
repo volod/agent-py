@@ -40,6 +40,59 @@ without a time zone (`DTZ`). mypy runs in strict mode.
 or after changing project infrastructure. `make quality-report` reports files over the 250-line soft
 limit without turning cohesion into a numeric failure.
 
+## Test tiers
+
+| Tier | Command | Runs |
+| --- | --- | --- |
+| Every change, GitHub Actions | `make ci` | Checks and the tests without a marker |
+| Task | `make ci-task` | `make ci`, a few end-to-end tests, and the test files that the task changed |
+| Full | `make ci-full` | `make ci` and every test that is not `heavy`; records its pass |
+| Release | `make ci-release` | `make ci-full` and the `heavy` tests |
+
+Mark a test `integration` when it needs a local service such as a database, and `heavy` when it needs
+large memory or takes about 10 seconds or more. The new project has neither, so the tiers run the same
+tests until the first marked one. `make test-integration`, `make test-heavy` and `make test-task`
+run only their part. A project whose tests need a service starts it in `LOCAL_PYTEST` in
+`make/config.mk`.
+
+`src/agent_py/quality/task_tests.py` names the integration tests of a task: the test files that changed
+since the last commit, or since `BASE=<revision>`, and `END_TO_END`. That list is empty in a new
+project. Add one test for each main path through the service, about six in total. An effect on another
+integration test appears in the next `make ci-full`, and one on a heavy test in `make ci-release`. Run
+that before a release and once at the end of a change to the storage design. `TESTS=<path>` limits
+`make test-integration` and `make test-heavy` to some tests.
+
+`make ci-full` writes `docs/impl/full-suite.json`, which is committed. `make plan-status` counts the
+task records accepted since that pass, and says `DUE` after five. The next run is also due at each
+group audit. The state names the content that passed, so a pass holds until a file outside the
+documentation changes, and nothing is due before that. A pass is not recorded when a file changed
+during the run.
+
+### Keep service tests fast
+
+These choices keep database tests short on a small computer without weaker checks. Measure before
+choosing, and add each one with the first tests that need it.
+
+- Write a unit test when the behavior does not need the service.
+- Test against the real service. A mock hides the defects that these tests exist for, and disk writes
+  are rarely what takes the time.
+- Create the databases once per session: the schemas in a template database, and a clone of it for each
+  test process. No test creates its own, except a heavy one that drops the schemas, kills a process or
+  needs an empty server.
+- Roll the transaction back after each test. Tests that must commit share one database of the process
+  and start by emptying its tables.
+- Put the cases of one rule in one test that returns to a savepoint after each case, instead of
+  parameters that each prepare the database again.
+- Empty intact schemas instead of recreating them. Compare a fingerprint of the catalog with the one
+  after a verified creation, and recreate when anything differs. Tests of the creation itself always
+  use the real one. Test that the shortcut leaves the rows of a real one: a table that it forgets leaks
+  data between tests.
+- Lock the tables before emptying them in a transaction that also changes their grants. Otherwise it
+  can deadlock with PostgreSQL's automatic `ANALYZE`.
+- Do not test the test tooling at length. One test for each promise is enough.
+- Size parallel workers to the free memory, let tests wait while memory is short, and run heavy
+  tests one at a time on a weak computer.
+
 ## Direct uv commands
 
 Make targets are the stable workflow. For one-off dependency debugging:

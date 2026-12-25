@@ -1,6 +1,7 @@
 import re
 from pathlib import Path
 
+from agent_py.quality.host import GIB
 from agent_py.quality.plan_model import HUMAN_SECTION
 from agent_py.quality.plan_prompt import task_prompt
 from agent_py.quality.plan_summary import main, summary_lines
@@ -45,6 +46,8 @@ def test_owner_approval_unlocks_the_closing_task(tmp_path: Path) -> None:
         "agent lane: 0",
         "human lane: 2",
         "statuses: HUMAN-GATED=2",
+        "full suite: 0 of 5 tasks finished; no pass is recorded; due at the next group audit",
+        "computer: strong, unknown memory; tasks that need a strong one: 0",
         "priority agent task: none",
         "priority human task: approve-spec [feature]",
         "",
@@ -105,3 +108,35 @@ def test_priority_reports_lane_blocked_by_open_prerequisite(tmp_path: Path) -> N
     root = write_project(tmp_path, plan=plan_with(waiting, human_blocks=(review,)))
 
     assert "priority agent task: all waiting on prerequisites" in summary_lines(root)
+
+
+def test_a_weak_computer_gets_the_tasks_for_a_strong_one_last(tmp_path: Path) -> None:
+    strong = task_block(identifier="large-backfill").replace(
+        "- Agent status:", "- Host: STRONG\n- Agent status:"
+    )
+    small = task_block(identifier="small-task", requires=(), audit=False)
+    audit = task_block(identifier="audit", requires=("large-backfill", "small-task"), audit=True)
+    root = write_project(tmp_path, plan=plan_with(strong, small, audit))
+
+    weak = summary_lines(root, 15 * GIB)
+    assert "computer: weak, 15.0 GiB; tasks that need a strong one: 1" in weak
+    assert "priority agent task: small-task [feature]" in weak
+
+    for memory in (64 * GIB, None):
+        assert "priority agent task: large-backfill [feature]" in summary_lines(root, memory)
+
+
+def test_a_weak_computer_is_told_when_only_a_task_for_a_strong_one_is_ready(
+    tmp_path: Path,
+) -> None:
+    strong = task_block(audit=True).replace("- Agent status:", "- Host: STRONG\n- Agent status:")
+    root = write_project(tmp_path, plan=plan_with(strong))
+
+    expected = "priority agent task: build-feature (needs a strong computer) [feature]"
+    assert expected in summary_lines(root, 15 * GIB)
+
+
+def test_the_summary_tells_the_state_of_the_full_suite(tmp_path: Path) -> None:
+    lines = summary_lines(write_project(tmp_path))
+
+    assert any(line.startswith("full suite: 0 of 5 tasks finished") for line in lines)

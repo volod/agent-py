@@ -12,6 +12,7 @@ from agent_py.quality.plan_model import (
     AGENT_SECTION,
     HUMAN_SECTION,
     PLAN_SECTIONS,
+    STRONG_HOST,
     Capability,
     Task,
     read_registry,
@@ -90,11 +91,14 @@ def _task_identity_findings(task: Task, known: set[str], identifiers: set[str]) 
 
 def _task_metadata_findings(task: Task) -> list[str]:
     where = f"{PLAN_DOC}: `{task.identifier}`"
-    return [
+    findings = [
         f"{where}: missing non-empty `{field.title()}` field"
         for field in REQUIRED_FIELDS
         if not task.fields.get(field)
     ]
+    if task.fields.get("host", STRONG_HOST) != STRONG_HOST:
+        findings.append(f"{where}: Host can only be {STRONG_HOST}")
+    return findings
 
 
 def _task_status_findings(task: Task) -> list[str]:

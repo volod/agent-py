@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 
 from agent_py.quality import plan_brief
+from agent_py.quality.host import GIB
 from agent_py.quality.plan_brief import SPEC_TEXT_LIMIT, UnknownTaskError, task_brief
 from agent_py.quality.plan_model import read_tasks
 from agent_py.quality.plan_summary import main
@@ -222,3 +223,28 @@ def test_command_prints_the_brief_and_refuses_an_unknown_task(
     assert capsys.readouterr().out.startswith("# Task brief: `build-feature`\n")
     assert main(["--root", str(root), "task", "zzz"]) == 1
     assert "ERROR: no open task `zzz` in docs/impl/plan.md" in caplog.text
+
+
+def test_brief_names_the_test_runs_of_a_task_and_of_an_audit(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    strong = task_block().replace("- Agent status:", "- Host: STRONG\n- Agent status:")
+    audit_task = task_block(identifier="audit", requires=("build-feature",), audit=True)
+    root = write_project(tmp_path, plan=plan_with(strong, audit_task))
+    monkeypatch.setattr(plan_brief, "is_due", lambda root: True)
+    monkeypatch.setattr(plan_brief, "total_memory", lambda: 15 * GIB)
+    runs = _part(task_brief(root, "build-feature"), "Test runs")
+    assert "The full suite is due. Run `make ci-full` before this task." in runs
+    assert "needs a strong computer" in runs
+
+    monkeypatch.setattr(plan_brief, "total_memory", lambda: 64 * GIB)
+    monkeypatch.setattr(plan_brief, "is_due", lambda root: False)
+    runs = _part(task_brief(root, "build-feature"), "Test runs")
+    assert runs.strip().endswith("- `make ci-task` during and after the task.")
+    audit = _part(task_brief(root, "audit"), "Test runs")
+    assert "needs a pass of the full suite: `make ci-full`" in audit
+    assert "The recorded pass covers" not in audit
+    monkeypatch.setattr(plan_brief, "is_covered", lambda root: True)
+    identifier = "audit"
+    audit = _part(task_brief(root, identifier), "Test runs")
+    assert "The recorded pass covers the current content." in audit

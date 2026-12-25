@@ -80,6 +80,10 @@ should name the specific input, decision, or authorization required and what an 
 `make plan-status` skips tasks with an open `Requires` entry, then lists priority in each lane.
 Check the `Dependencies` field and the task's acceptance gates before starting.
 
+Add `Host: STRONG` to a task whose declared run needs more memory or time than a weak computer has: one
+with less than 24 GiB of memory in total. On a weak computer `make plan-status` and `make plan-prompt`
+offer every other ready task first. On a strong one the field changes nothing.
+
 ## Task shape
 
 Task ids are stable lowercase slugs. A task heading may end with `(optional)`. Use this structure:
@@ -129,6 +133,12 @@ arrange access or supply a verdict, use the human lane. Follow the
 [review prompts and evidence rules](delivery.md#independent-group-audits). For a failed audit,
 add any prerequisite fixes before it and update `Requires`. Keep downstream work blocked.
 
+The audit runs the full suite, `make ci-full`, on the audited tree and fixes what it finds, because
+the tasks of the group ran only a few integration tests. A failure can come from any task since the
+last pass that `docs/impl/full-suite.json` names. A recorded pass counts for the audit while it
+covers the current content: no file outside the documentation changed since. `make plan-task` says
+so. Any fix in the audit needs a new pass.
+
 ## Ordering
 
 Capability groups follow the registry. Within a group:
@@ -140,6 +150,25 @@ Capability groups follow the registry. Within a group:
 
 The summary prefers required work across capabilities, then uses registry and document order.
 If capability priorities change, edit the registry order and move the same groups in both lanes.
+
+### Sequence and test cost
+
+A full suite is the slowest step on a small computer. It is due at each group audit and after five
+finished tasks, unless the recorded pass still covers the current content. Arrange work around that:
+
+- Put first what makes later runs unreliable or slow, such as a test that fails without a defect.
+- Put changes to shared parts, such as storage, contracts and the general engine, before the work that
+  builds on them. Every earlier suite runs again after such a change, so it costs more later.
+- Aim for up to five tasks before the closing audit. Split a longer group where a part has an outcome
+  of its own, above all when only the rest waits for a person.
+- Place a task whose gates name `make ci-full` last before the audit when the dependencies allow it.
+  The audit can then use the same pass. Name `make ci-release` only in the last task of a change to
+  the storage design and in the audit after it.
+- List in `Requires` only tasks whose result is used. The written order already gives the sequence, and
+  a needless entry makes one missing approval, curator or account hold up unrelated work.
+- Place work that waits for a person after work of the group that does not.
+- Keep a `Host: STRONG` task out of the path of earlier groups. Give it to the group that uses its
+  result.
 
 ## Record file naming
 
@@ -214,7 +243,7 @@ Before reporting completion:
    exists. Then mark it `shipped` and link its current documentation in the same change. If
    research rules out the capability, agree on a spec revision and remove any abandoned row
    with the last task. Never mark an unavailable capability shipped.
-7. Run `make ci` on the resulting tree, including Markdown lint and spec-plan integrity.
+7. Run `make ci-task` on the resulting tree, including Markdown lint and spec-plan integrity.
    Capture the final counts and close the record when all gates pass.
 8. Review the diff and report verification, count changes, affected capabilities, and open gates.
 

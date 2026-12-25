@@ -7,6 +7,8 @@ from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
 
+from agent_py.quality.full_suite import status_line
+from agent_py.quality.host import GIB, is_weak, total_memory
 from agent_py.quality.plan_brief import UnknownTaskError, task_brief
 from agent_py.quality.plan_dependencies import prerequisites
 from agent_py.quality.plan_diff import PlanRevisionError, plan_diff_lines
@@ -26,32 +28,48 @@ _LOG = logging.getLogger(__name__)
 INVALID_PLAN_MESSAGE = "plan is invalid; run make lint-spec-plan"
 
 
-def _next_task(tasks: list[Task], section: str) -> Task | None:
+def _next_task(tasks: list[Task], section: str, weak_host: bool) -> Task | None:
     candidates = (task for task in tasks if task.section == section and not prerequisites(task))
-    # Validated document order preserves registry order between tasks of equal priority.
-    return min(candidates, key=lambda task: task.optional, default=None)
+    # Validated document order preserves registry order between tasks of equal priority. A weak
+    # computer gets the tasks that need a strong one last.
+    return min(
+        candidates,
+        key=lambda task: (weak_host and task.needs_strong_host, task.optional),
+        default=None,
+    )
 
 
-def _lane_priority(tasks: list[Task], section: str) -> str:
-    task = _next_task(tasks, section)
+def _lane_priority(tasks: list[Task], section: str, weak_host: bool) -> str:
+    task = _next_task(tasks, section, weak_host)
     if task is None:
         lane_has_tasks = any(other.section == section for other in tasks)
         return "all waiting on prerequisites" if lane_has_tasks else "none"
     optional = " (optional)" if task.optional else ""
+    optional += " (needs a strong computer)" if weak_host and task.needs_strong_host else ""
     return f"{task.identifier}{optional} [{task.group}]"
 
 
-def _prompt_lines(tasks: list[Task]) -> list[str]:
+def _host_line(tasks: list[Task], memory: int | None) -> str:
+    size = "unknown memory" if memory is None else f"{memory / GIB:.1f} GiB"
+    strength = "weak" if is_weak(memory) else "strong"
+    waiting = sum(task.needs_strong_host for task in tasks)
+    return f"computer: {strength}, {size}; tasks that need a strong one: {waiting}"
+
+
+def _prompt_lines(tasks: list[Task], weak_host: bool) -> list[str]:
     lines: list[str] = []
     for lane, section in LANE_SECTIONS.items():
-        task = _next_task(tasks, section)
+        task = _next_task(tasks, section, weak_host)
         if task is not None:
             lines += ["", f"next {lane} prompt:", task_prompt(task.identifier, section)]
     return lines
 
 
-def summary_lines(project_root: Path) -> list[str]:
-    """Render lane counts, lane priority and next-task prompts after validating the plan."""
+def summary_lines(project_root: Path, memory: int | None = None) -> list[str]:
+    """Render lane counts, lane priority and next-task prompts after validating the plan.
+
+    `memory` is the total memory of the computer in bytes; an unknown size holds no task back.
+    """
     if integrity_findings(project_root):
         return [INVALID_PLAN_MESSAGE]
 
@@ -67,9 +85,11 @@ def summary_lines(project_root: Path) -> list[str]:
             f"{status}={count}" for status, count in sorted(status_counts.items()) if status
         )
         lines.append(f"statuses: {rendered}")
-    lines.append(f"priority agent task: {_lane_priority(tasks, AGENT_SECTION)}")
-    lines.append(f"priority human task: {_lane_priority(tasks, HUMAN_SECTION)}")
-    return lines + _prompt_lines(tasks)
+    lines += [status_line(project_root), _host_line(tasks, memory)]
+    weak_host = is_weak(memory)
+    lines.append(f"priority agent task: {_lane_priority(tasks, AGENT_SECTION, weak_host)}")
+    lines.append(f"priority human task: {_lane_priority(tasks, HUMAN_SECTION, weak_host)}")
+    return lines + _prompt_lines(tasks, weak_host)
 
 
 def _print_brief(project_root: Path, identifier: str) -> int:
@@ -88,7 +108,7 @@ def _print_prompt(project_root: Path, lane: str) -> int:
         _LOG.error("ERROR: %s", INVALID_PLAN_MESSAGE)
         return 1
     section = LANE_SECTIONS[lane]
-    task = _next_task(read_tasks(project_root / PLAN_DOC), section)
+    task = _next_task(read_tasks(project_root / PLAN_DOC), section, is_weak(total_memory()))
     if task is None:
         _LOG.error("ERROR: no ready %s task; run make plan-status", lane)
         return 1
@@ -127,7 +147,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _print_diff(root, args.base)
     if args.command == "prompt":
         return _print_prompt(root, args.lane)
-    lines = summary_lines(root)
+    lines = summary_lines(root, total_memory())
     for line in lines:
         _LOG.info("%s", line)
     return 1 if lines == [INVALID_PLAN_MESSAGE] else 0

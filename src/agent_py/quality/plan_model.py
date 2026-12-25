@@ -8,6 +8,8 @@ REGISTRY_HEADING = "## Capability Registry"
 AGENT_SECTION = "Agent Implementation Tasks"
 HUMAN_SECTION = "Human-Assisted Tasks"
 PLAN_SECTIONS = (AGENT_SECTION, HUMAN_SECTION)
+STRONG_HOST = "STRONG"
+"""Value of the `Host` field: the task needs a computer that `agent_py.quality.host` does not call weak."""
 
 _ROW = re.compile(r"^\|(?P<cells>.+)\|\s*$")
 _CAPABILITY = re.compile(r"^`(?P<id>[a-z0-9-]+)`$")
@@ -55,6 +57,10 @@ class Task:
     def is_group_audit(self) -> bool:
         """Report whether the task is the closing audit of its group."""
         return "group audit" in self.fields
+
+    @property
+    def needs_strong_host(self) -> bool:
+        return self.fields.get("host") == STRONG_HOST
 
 
 def _cells(line: str) -> list[str] | None:

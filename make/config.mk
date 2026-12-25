@@ -10,6 +10,15 @@ export RUFF_CACHE_DIR := $(DATA_ROOT)/cache/ruff
 export MYPY_CACHE_DIR := $(DATA_ROOT)/cache/mypy
 PYTEST_CACHE := -o cache_dir=$(DATA_ROOT)/cache/pytest
 
+# Test tiers by marker. make ci runs the unit tests, make ci-task adds a few integration tests, make
+# ci-full all of them, and make ci-release the heavy tests.
+UNIT_TESTS := not integration and not heavy
+INTEGRATION_TESTS := integration and not heavy
+HEAVY_TESTS := heavy
+# Command of the local tiers. A project whose tests need a service starts it here.
+LOCAL_PYTEST = "$(PY)" -m pytest $(PYTEST_CACHE)
+FULL_SUITE_START := $(DATA_ROOT)/cache/full-suite-start
+
 # Prefix for a recipe line that needs .env, DATA_DIR, and the uv link mode resolved.
 WITH_ENV = source "$(PROJECT_ROOT)/scripts/shared/common.sh"; apy_load_env;
 
