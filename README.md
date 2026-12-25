@@ -74,6 +74,9 @@ your understanding and choose improvements as the project grows.
 | `make format` | Apply Ruff formatting and format changed Markdown |
 | `make format-md` | Rewrap long paragraphs in the Markdown files that differ from the last commit |
 | `make ci` | Run required local and CI checks |
+| `make ci-task` | Run CI, a few end-to-end tests and the test files that the task changed |
+| `make ci-full` | Run CI and every test that is not heavy, for group audits |
+| `make ci-release` | Run `make ci-full` and the heavy tests, before a release |
 | `make quality` | Run CI checks, coverage, and package build |
 | `make plan-status` | Count tasks, show lane priorities, and print a session prompt for each ready lane |
 | `make plan-task TASK=<id>` | Print one open task with its rules, dependencies, and specification section |

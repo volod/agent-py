@@ -43,6 +43,19 @@ Tool-specific files contain only integration-specific routing.
 - Keep tests deterministic and network-free unless a task explicitly declares an external run.
 - `make ci` is the required gate: format check, lint, typing, tests, complexity, shell lint,
   Markdown lint, documentation links, and spec-plan integrity.
+- Mark a test `integration` when it needs a local service, and `heavy` when it needs large memory or
+  about 10 seconds or more. `make ci` and GitHub Actions leave both out.
+- During a task run `make ci-task`: `make ci`, a few end-to-end integration tests and the test files
+  that the task changed. Run nothing larger for a task unless its gate names it.
+- Run the full suite, `make ci-full`, at every group audit, for a gate that names it, and when
+  `make plan-status` says that it is due: after five finished tasks. When it is due, run it before the
+  next task. It records its pass in `docs/impl/full-suite.json`; never write that file by hand.
+- Heavy tests run only through `make ci-release`: before a release, and once at the end of a change to
+  the storage design. Run a heavy test that you changed alone: `make test-heavy TESTS=<path>`.
+- Prefer a unit test. Add an integration test only for behavior that needs the service, and extend an
+  existing one before writing another. Follow the
+  [service test rules](docs/guide/development.md#keep-service-tests-fast).
+- On a weak computer (below 24 GiB) do not start a task marked `Host: STRONG` without asking.
 - `make quality` adds coverage and a package build. Fix findings at their source; do not
   weaken checks to fit new code.
 - Use `make format` to apply formatting. `make lint-md` and `make ci` first wrap long paragraphs in

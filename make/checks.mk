@@ -1,8 +1,8 @@
 # Formatting, lint, typing, tests, and code-size checks.
 ##@ Code Checks
 
-.PHONY: format format-check lint typecheck test coverage complexity-gate shell-lint-gate \
-	quality-report
+.PHONY: format format-check lint typecheck test test-integration test-heavy test-task coverage \
+	complexity-gate shell-lint-gate quality-report
 
 format: ## Format production code and tests with Ruff, and changed Markdown
 	@"$(VENV)/bin/ruff" format src tests
@@ -18,11 +18,23 @@ lint: ## Run Ruff lint checks
 typecheck: ## Run mypy over production code
 	@"$(VENV)/bin/mypy" --python-version "$(PYTHON_VERSION)"
 
-test: ## Run deterministic unit tests
-	@"$(PY)" -m pytest $(PYTEST_CACHE)
+test: ## Run the unit tests, the set that GitHub Actions runs
+	@"$(PY)" -m pytest $(PYTEST_CACHE) -m "$(UNIT_TESTS)"
 
-coverage: ## Run tests and enforce the coverage floor
-	@"$(PY)" -m pytest $(PYTEST_CACHE) --cov=agent_py --cov-report=term-missing
+# pytest ends with 5 when no test has the marker.
+test-integration: ## Run every test that needs a local service and is not heavy (TESTS=<path>)
+	@$(LOCAL_PYTEST) -m "$(INTEGRATION_TESTS)" $(TESTS) || test $$? -eq 5
+
+test-heavy: ## Run every test that needs large memory or a long run time (TESTS=<path>)
+	@$(LOCAL_PYTEST) -m "$(HEAVY_TESTS)" $(TESTS) || test $$? -eq 5
+
+test-task: ## Run the end-to-end tests and the test files changed since the last commit (BASE=<revision>)
+	@tests="$$("$(PY)" -m agent_py.quality.task_tests --root "$(PROJECT_ROOT)" --base "$(BASE)")" || exit 1; \
+	if [ -z "$$tests" ]; then echo "No integration test to run for the task."; exit 0; fi; \
+	$(LOCAL_PYTEST) -m "$(INTEGRATION_TESTS)" $$tests || test $$? -eq 5
+
+coverage: ## Run the unit tests and enforce the coverage floor
+	@"$(PY)" -m pytest $(PYTEST_CACHE) -m "$(UNIT_TESTS)" --cov=agent_py --cov-report=term-missing
 
 complexity-gate: ## Fail on Radon D-or-worse or cognitive complexity above 15
 	@output="$$($(VENV)/bin/radon cc src tests -s -n D)"; \

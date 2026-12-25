@@ -134,8 +134,9 @@ before moving files.
    under `## Capability Registry` in spec.md with a concrete evaluation and `-` for implementation.
    Keep shipped rows accurate. Replace temporary candidate lists with the registry.
 2. Keep both lane headings. Follow the [task format](planning-workflow.md#task-shape) and
-   [worked group](plan-example.md). Split by independently verifiable outcomes. Plan contracts
-   and migration before consumers. Include failures, end-to-end verification and release cleanup.
+   [worked group](plan-example.md). Split by independently verifiable outcomes. Plan contracts and
+   migration before consumers. Include failures, end-to-end verification and release cleanup. Order
+   the tasks by the [rules for sequence and test cost](planning-workflow.md#sequence-and-test-cost).
    Use explicit cross-lane dependencies for decisions and handoffs. Make each initially ready
    product task require `personalize-template-project` while setup is open.
 3. Finish every group with [independent audits](delivery.md#independent-group-audits). Make
