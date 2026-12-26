@@ -12,16 +12,24 @@ ci: ci-checks test ## Run the required local and GitHub CI gate
 
 ci-github: ci ## Explicit GitHub Actions entrypoint
 
-ci-task: ci test-task ## Gate during a task: make ci and make test-task
+ci-task: ## Check affected behavior and static rules, widening for shared inputs
+	@"$(PY)" -m tests.task_gate --checks --data-dir "$(DATA_ROOT)" --base "$(BASE)"
 
 # The content that the full suite starts on; its pass holds only for that content.
 full-suite-start:
-	@"$(PY)" -m agent_py.quality.full_suite start --root "$(PROJECT_ROOT)" --started "$(FULL_SUITE_START)"
+	@"$(PY)" -m agent_py.quality.full_suite start --root "$(PROJECT_ROOT)" --data-dir "$(DATA_ROOT)"
 
-ci-full: full-suite-start ci test-integration ## Full suite for group audits: make ci and every test that is not heavy; records its pass
-	@"$(PY)" -m agent_py.quality.full_suite record --root "$(PROJECT_ROOT)" --started "$(FULL_SUITE_START)"
+.NOTPARALLEL: ci-release ci-full
+.PHONY: test-group
+test-group: ## Require the project history when service tests exist
+	@$(LOCAL_PYTEST) --require-runs=group -m "$(INTEGRATION_TESTS)"
 
-ci-release: ci-full test-heavy ## Release gate: make ci-full and the heavy tests
+ci-full: full-suite-start ci test-group ## Record service-free and group checks
+	@"$(PY)" -m agent_py.quality.full_suite record --root "$(PROJECT_ROOT)" --data-dir "$(DATA_ROOT)"
+
+ci-release: ci-full ## Run the group gate and every configured heavy test
+	@$(LOCAL_PYTEST) --require-runs=release -m "$(HEAVY_TESTS)"
+	@"$(PY)" -m tests.task_gate --adapters
 
 quality: ci-checks coverage build ## Run the full local quality suite
 

@@ -46,7 +46,7 @@ def test_owner_approval_unlocks_the_closing_task(tmp_path: Path) -> None:
         "agent lane: 0",
         "human lane: 2",
         "statuses: HUMAN-GATED=2",
-        "full suite: 0 of 5 tasks finished; no pass is recorded; due at the next group audit",
+        "full suite: no pass recorded, required at group audit",
         "computer: strong, unknown memory; tasks that need a strong one: 0",
         "priority agent task: none",
         "priority human task: approve-spec [feature]",
@@ -139,4 +139,4 @@ def test_a_weak_computer_is_told_when_only_a_task_for_a_strong_one_is_ready(
 def test_the_summary_tells_the_state_of_the_full_suite(tmp_path: Path) -> None:
     lines = summary_lines(write_project(tmp_path))
 
-    assert any(line.startswith("full suite: 0 of 5 tasks finished") for line in lines)
+    assert any(line.startswith("full suite: no pass recorded") for line in lines)

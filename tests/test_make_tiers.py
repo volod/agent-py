@@ -21,12 +21,15 @@ def _selections(target: str) -> list[str]:
 
 def test_each_gate_selects_its_tiers() -> None:
     assert _selections("ci-github") == [UNIT]
-    assert _selections("ci-task") == [UNIT, INTEGRATION]
+    assert _selections("ci-task") == []
+    assert _selections("task-unit") == [UNIT]
+    assert _selections("task-local") == ["not heavy"]
     assert _selections("ci-full") == [UNIT, INTEGRATION]
     assert _selections("ci-release") == [UNIT, INTEGRATION, HEAVY]
 
 
 def test_the_task_gate_runs_only_named_tests_and_the_full_suite_records_its_pass() -> None:
-    assert "$tests" in _dry_run("test-task")
+    assert "tests.task_gate" in _dry_run("test-task")
+    assert "@$TASK_LIST" in _dry_run("task-local")
     assert "full_suite record" in _dry_run("ci-full")
     assert "full_suite record" not in _dry_run("ci-task")

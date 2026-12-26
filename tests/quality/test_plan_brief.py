@@ -231,20 +231,18 @@ def test_brief_names_the_test_runs_of_a_task_and_of_an_audit(
     strong = task_block().replace("- Agent status:", "- Host: STRONG\n- Agent status:")
     audit_task = task_block(identifier="audit", requires=("build-feature",), audit=True)
     root = write_project(tmp_path, plan=plan_with(strong, audit_task))
-    monkeypatch.setattr(plan_brief, "is_due", lambda root: True)
     monkeypatch.setattr(plan_brief, "total_memory", lambda: 15 * GIB)
     runs = _part(task_brief(root, "build-feature"), "Test runs")
-    assert "The full suite is due. Run `make ci-full` before this task." in runs
+    assert "make ci-task" in runs and "full suite" not in runs
     assert "needs a strong computer" in runs
 
     monkeypatch.setattr(plan_brief, "total_memory", lambda: 64 * GIB)
-    monkeypatch.setattr(plan_brief, "is_due", lambda root: False)
     runs = _part(task_brief(root, "build-feature"), "Test runs")
     assert runs.strip().endswith("- `make ci-task` during and after the task.")
     audit = _part(task_brief(root, "audit"), "Test runs")
     assert "needs a pass of the full suite: `make ci-full`" in audit
     assert "The recorded pass covers" not in audit
-    monkeypatch.setattr(plan_brief, "is_covered", lambda root: True)
+    monkeypatch.setattr(plan_brief, "is_covered", lambda root, data_dir: True)
     identifier = "audit"
     audit = _part(task_brief(root, identifier), "Test runs")
     assert "The recorded pass covers the current content." in audit

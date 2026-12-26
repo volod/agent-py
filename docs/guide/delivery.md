@@ -27,9 +27,10 @@ and history changes.
    duplicate rules, new dependencies, unrelated cleanup and gaps in test assertions.
 4. **Prove.** Gather the declared evidence. The agent runs the [task review](task-review.md) of a
    code task in a fresh subagent and resolves its findings. Then follow the
-   [completion transition](planning-workflow.md#completion-transition) on the branch.
-   Run `make ci` on the proposed final tree and `git diff --check`. Report failures and skips.
-   Keep an unmet task open. An open draft PR can collect feedback while it waits.
+   [completion transition](planning-workflow.md#completion-transition) on the branch. Run
+   `make ci-task` and `git diff --check` on the final task tree. Report failures and skips. Require
+   `make ci` before merge. Keep an unmet task open. An open draft PR can collect feedback while it
+   waits.
 5. **Review.** Make focused commits, push the branch and open a pull request (PR). Include task
    ID, spec link, examples and actual results, record link, migration impact, recovery steps and
    any human decisions. Ask for review. Reproduce findings, add regression tests, push fixes
