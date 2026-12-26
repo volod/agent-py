@@ -18,11 +18,13 @@ lint-spec-plan: ## Check capability registry, plan tasks, and the closed-researc
 	@"$(PY)" -m agent_py.quality.research_register --root "$(PROJECT_ROOT)"
 
 plan-status: ## Count tasks by lane and status and show priority and next-task prompts
-	@"$(PY)" -m agent_py.quality.plan_summary --root "$(PROJECT_ROOT)"
+	@"$(PY)" -m agent_py.quality.plan_summary --root "$(PROJECT_ROOT)" \
+		--data-dir "$(DATA_ROOT)"
 
 plan-task: ## Print one open task with its rules, dependencies and specification section (TASK=<id>)
 	@test -n "$(TASK)" || { echo "ERROR: set TASK=<task id>"; exit 1; }
-	@"$(PY)" -m agent_py.quality.plan_summary --root "$(PROJECT_ROOT)" task "$(TASK)"
+	@"$(PY)" -m agent_py.quality.plan_summary --root "$(PROJECT_ROOT)" \
+		--data-dir "$(DATA_ROOT)" task "$(TASK)"
 
 plan-prompt: ## Print only the next task prompt for an agent CLI (LANE=agent|human)
 	@"$(PY)" -m agent_py.quality.plan_summary --root "$(PROJECT_ROOT)" prompt "$(or $(LANE),agent)"

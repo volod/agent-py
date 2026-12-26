@@ -21,17 +21,24 @@ typecheck: ## Run mypy over production code
 test: ## Run the unit tests, the set that GitHub Actions runs
 	@"$(PY)" -m pytest $(PYTEST_CACHE) -m "$(UNIT_TESTS)"
 
-# pytest ends with 5 when no test has the marker.
 test-integration: ## Run every test that needs a local service and is not heavy (TESTS=<path>)
-	@$(LOCAL_PYTEST) -m "$(INTEGRATION_TESTS)" $(TESTS) || test $$? -eq 5
+	@$(LOCAL_PYTEST) -m "$(INTEGRATION_TESTS)" $(TESTS)
 
 test-heavy: ## Run every test that needs large memory or a long run time (TESTS=<path>)
-	@$(LOCAL_PYTEST) -m "$(HEAVY_TESTS)" $(TESTS) || test $$? -eq 5
+	@$(LOCAL_PYTEST) -m "$(HEAVY_TESTS)" $(TESTS)
 
-test-task: ## Run the end-to-end tests and the test files changed since the last commit (BASE=<revision>)
-	@tests="$$("$(PY)" -m agent_py.quality.task_tests --root "$(PROJECT_ROOT)" --base "$(BASE)")" || exit 1; \
-	if [ -z "$$tests" ]; then echo "No integration test to run for the task."; exit 0; fi; \
-	$(LOCAL_PYTEST) -m "$(INTEGRATION_TESTS)" $$tests || test $$? -eq 5
+.PHONY: task-unit task-local task-heavy
+test-task: ## Run affected tests for the working tree (BASE=<revision>)
+	@"$(PY)" -m tests.task_gate --data-dir "$(DATA_ROOT)" --base "$(BASE)"
+
+task-unit:
+	@"$(PY)" -m pytest $(PYTEST_CACHE) --require-runs=task -m "$(UNIT_TESTS)" "@$$TASK_LIST"
+
+task-heavy:
+	@$(LOCAL_PYTEST) --require-runs=task -m "heavy" "@$$TASK_LIST"
+
+task-local:
+	@$(LOCAL_PYTEST) --require-runs=task -m "not heavy" "@$$TASK_LIST"
 
 coverage: ## Run the unit tests and enforce the coverage floor
 	@"$(PY)" -m pytest $(PYTEST_CACHE) -m "$(UNIT_TESTS)" --cov=agent_py --cov-report=term-missing

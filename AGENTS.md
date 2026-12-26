@@ -41,17 +41,21 @@ Tool-specific files contain only integration-specific routing.
 
 - Add or update tests with every behavior change. A bug fix includes a failing regression case.
 - Keep tests deterministic and network-free unless a task explicitly declares an external run.
-- `make ci` is the required gate: format check, lint, typing, tests, complexity, shell lint,
+- Before merge, `make ci` checks format, lint, typing, tests, complexity, shell scripts,
   Markdown lint, documentation links, and spec-plan integrity.
 - Mark a test `integration` when it needs a local service, and `heavy` when it needs large memory or
   about 10 seconds or more. `make ci` and GitHub Actions leave both out.
-- During a task run `make ci-task`: `make ci`, a few end-to-end integration tests and the test files
-  that the task changed. Run nothing larger for a task unless its gate names it.
-- Run the full suite, `make ci-full`, at every group audit, for a gate that names it, and when
-  `make plan-status` says that it is due: after five finished tasks. When it is due, run it before the
-  next task. It records its pass in `docs/impl/full-suite.json`; never write that file by hand.
-- Heavy tests run only through `make ci-release`: before a release, and once at the end of a change to
-  the storage design. Run a heavy test that you changed alone: `make test-heavy TESTS=<path>`.
+- During editing, run the smallest check for the failure. Finish with `make ci-task` and every named
+  acceptance gate. Include the regression and the smallest real transaction or recovery check for
+  changes that can corrupt data, even if the selector misses it. Widen uncertain impact.
+- Run `make ci-full` at group audits, before merging shared storage, format or privilege changes,
+  and before depending on an unfinished group. Reuse a recorded pass only for identical tested
+  inputs. Task counts do not schedule tests.
+- Keep one direct check per meaningful failure. Add another level only for a distinct risk.
+  Before removing coverage, name the surviving assertion and show it catches the defect.
+- Run changed heavy tests separately when the task selection did not run them. Use
+  `make test-heavy TESTS=<path>` for a specific file. Run `make ci-release` before release and
+  honor any earlier explicit gates. Skips cannot certify required behavior.
 - Prefer a unit test. Add an integration test only for behavior that needs the service, and extend an
   existing one before writing another. Follow the
   [service test rules](docs/guide/development.md#keep-service-tests-fast).
@@ -100,7 +104,7 @@ Tool-specific files contain only integration-specific routing.
   recorded drop before the task closes.
 - When research closes negative, add its section to the
   [closed-research register](docs/impl/future-research.md) in the same change.
-- Run relevant tests and `make ci`. Report failures and skipped gates explicitly. Leave unresolved
+- Run the relevant gates above. Report failures and skipped gates explicitly. Leave unresolved
   acceptance work open.
 - Inspect `git diff --check` and `git status --short`. Clean up temporary resources you started and
   preserve runtime evidence under `DATA_DIR`.

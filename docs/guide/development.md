@@ -28,7 +28,7 @@ targets by section in include order. Add a target to the group it belongs to, wi
 
 ## Quality workflows
 
-`make ci` is the required fast gate. GitHub Actions runs its explicit alias, `make ci-github`, on
+`make ci` is the required merge gate. GitHub Actions runs its explicit alias, `make ci-github`, on
 Python 3.12 and 3.13 after `uv sync --locked --extra dev`. It checks formatting, Ruff rules, mypy,
 complexity, shell scripts, Markdown style, documentation links, specification and plan integrity,
 and tests.
@@ -42,45 +42,80 @@ limit without turning cohesion into a numeric failure.
 
 ## Test tiers
 
-| Tier | Command | Runs |
-| --- | --- | --- |
-| Every change, GitHub Actions | `make ci` | Checks and the tests without a marker |
-| Task | `make ci-task` | `make ci`, a few end-to-end tests, and the test files that the task changed |
-| Full | `make ci-full` | `make ci` and every test that is not `heavy`; records its pass |
-| Release | `make ci-release` | `make ci-full` and the `heavy` tests |
+Start with a failure that matters to a user. Keep a direct check at the lowest level that can catch
+it. Combine permutations of one rule. Keep separate tests for distinct risks such as a wrong owner
+in the resolver and a second active owner under concurrent SQL writes. Avoid testing helper call
+order without a behavioral reason. Retire a redundant case only after naming the surviving assertion
+and showing that a representative defect still fails it.
 
-Mark a test `integration` when it needs a local service such as a database, and `heavy` when it needs
-large memory or takes about 10 seconds or more. The new project has neither, so the tiers run the same
-tests until the first marked one. `make test-integration`, `make test-heavy` and `make test-task`
-run only their part. A project whose tests need a service starts it in `LOCAL_PYTEST` in
-`make/config.mk`.
+| When | Required evidence |
+| --- | --- |
+| Editing | The smallest relevant example or regression |
+| Finish a task | `make ci-task` plus named gates and any missing risk-specific checks |
+| Merge | Complete service-free `make ci` on supported Python versions |
+| Group audit | `make ci-full` on the tested inputs and the group's own boundary checks |
+| Release | `make ci-release` plus installation, upgrade, recovery and environment evidence |
 
-`src/agent_py/quality/task_tests.py` names the integration tests of a task: the test files that changed
-since the last commit, or since `BASE=<revision>`, and `END_TO_END`. That list is empty in a new
-project. Add one test for each main path through the service, about six in total. An effect on another
-integration test appears in the next `make ci-full`, and one on a heavy test in `make ci-release`. Run
-that before a release and once at the end of a change to the storage design. `TESTS=<path>` limits
-`make test-integration` and `make test-heavy` to some tests.
+### How a task selects tests
 
-`make ci-full` writes `docs/impl/full-suite.json`, which is committed. `make plan-status` counts the
-task records accepted since that pass, and says `DUE` after five. The next run is also due at each
-group audit. The state names the content that passed, so a pass holds until a file outside the
-documentation changes, and nothing is due before that. A pass is not recorded when a file changed
-during the run.
+`make test-task` runs the tests without the static checks. `make ci-task` adds static checks and
+runs only Markdown, links and plan checks for prose alone. Both compare the working tree with HEAD,
+including staged and untracked files. Use `BASE=<revision>` for an earlier starting point. The
+selection includes any other pending work in that diff.
+
+`src/agent_py/quality/task_policy.py` maps production paths to unit suites and named transaction
+cases. Paths under `BOUNDARIES` also run the corresponding service-free domain suite.
+`tests/task_gate.py` collects candidate files without starting services. It uses pytest markers
+after fixture resolution to run ordinary changed tests and the required service cases once. Heavy
+tests in changed files run separately. A missing case or a skipped required test fails the gate.
+
+Use the selection as a minimum. Run the actual regression even when its file did not change. For
+persistence, permissions or concurrency, verify the smallest real failure across that boundary.
+Update the map when ownership changes. Unmapped inputs, shared fixtures, deleted tests, migrations,
+shared contracts, journals and an empty diff widen to the group gate. Before an unfinished group
+hands off a result or another group builds on it, run the group gate early. Use the full gate
+directly whenever impact is unclear.
+
+`make ci-full` records a successful run in `$DATA_DIR/cache/full-suite.json`, outside Git.
+`make plan-status` reports whether the pass covers current inputs. The digest includes new files and
+configuration templates under `docs/`. It excludes prose and owner helpers. A change to tested
+inputs during the run prevents recording. A task that widens to a covered group run still runs
+static checks. For changed services or environment, run the gate again. Each computer keeps its own
+pass, and without one the gate runs.
+
+### Configuring a project
+
+Mark service tests `integration` and large or long tests `heavy`. Configure `LOCAL_PYTEST` in
+`make/config.mk` to start only disposable services and restore their prior state. Use
+`make test-integration TESTS=<path>` or `make test-heavy TESTS=<path>` to select a file.
+
+With the first service, name the required history node in `GROUP_CASES` and its task boundaries in
+`BOUNDARIES`. Run a small connected history through normal entry points. Include a duplicate, late
+correction, withdrawal, interruption after durable append, retry, reviewed ownership change and
+private data. Check independent expected and forbidden rows. Recover twice from durable inputs,
+compare with the live projection and ensure the inputs did not change. Keep independent transaction,
+privilege and migration checks. Require each named case to execute. The starter permits empty
+service and heavy tiers until configured.
+
+Use `LOCAL_ADAPTERS` for disposable adapter targets and the paths that require them during a task.
+Each target must verify its pin, test permissions and retry, and run pytest with
+`--require-runs=live` for its required `LIVE_CASES`. Add required scale checks to `RELEASE_CASES`.
+At release verify clean install, supported upgrade and restoration on isolated data. Keep production
+access out of development and use only authorized representative data in isolation.
 
 ### Keep service tests fast
 
-These choices keep database tests short on a small computer without weaker checks. Measure before
-choosing, and add each one with the first tests that need it.
+These choices keep database tests short on a small computer without weaker checks. Add each one with
+the first tests that need it.
 
 - Write a unit test when the behavior does not need the service.
 - Test against the real service. A mock hides the defects that these tests exist for, and disk writes
   are rarely what takes the time.
-- Create the databases once per session: the schemas in a template database, and a clone of it for each
-  test process. No test creates its own, except a heavy one that drops the schemas, kills a process or
-  needs an empty server.
-- Roll the transaction back after each test. Tests that must commit share one database of the process
-  and start by emptying its tables.
+- Create the databases once per session: the schemas and reviewed seeds in a template database, and
+  a clone of it for each test process. No test creates its own, except a heavy one that drops the
+  schemas, kills a process or needs an empty server.
+- Isolate journals and archives per case. Roll the transaction back after each test. Tests that must
+  commit share one database of the process and start by emptying its tables.
 - Put the cases of one rule in one test that returns to a savepoint after each case, instead of
   parameters that each prepare the database again.
 - Empty intact schemas instead of recreating them. Compare a fingerprint of the catalog with the one

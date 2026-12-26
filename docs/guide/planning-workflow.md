@@ -133,11 +133,10 @@ arrange access or supply a verdict, use the human lane. Follow the
 [review prompts and evidence rules](delivery.md#independent-group-audits). For a failed audit,
 add any prerequisite fixes before it and update `Requires`. Keep downstream work blocked.
 
-The audit runs the full suite, `make ci-full`, on the audited tree and fixes what it finds, because
-the tasks of the group ran only a few integration tests. A failure can come from any task since the
-last pass that `docs/impl/full-suite.json` names. A recorded pass counts for the audit while it
-covers the current content: no file outside the documentation changed since. `make plan-task` says
-so. Any fix in the audit needs a new pass.
+The audit requires `make ci-full` on the audited inputs. Task checks are focused, so a failure can
+come from any change since the last group pass. `make plan-task` reports whether the recorded digest
+covers the current inputs. Rerun after fixes that change those inputs and verify any additional
+group-specific gates. Record each gate once when the same execution covers several tasks.
 
 ## Ordering
 
@@ -153,17 +152,21 @@ If capability priorities change, edit the registry order and move the same group
 
 ### Sequence and test cost
 
-A full suite is the slowest step on a small computer. It is due at each group audit and after five
-finished tasks, unless the recorded pass still covers the current content. Arrange work around that:
+Group work by outcomes that can be checked together. A task count does not establish safety. At each
+group audit require `make ci-full` on the audited content. Reuse its recorded pass when the tested
+inputs match. Explicit acceptance gates still apply.
 
-- Put first what makes later runs unreliable or slow, such as a test that fails without a defect.
-- Put changes to shared parts, such as storage, contracts and the general engine, before the work that
-  builds on them. Every earlier suite runs again after such a change, so it costs more later.
-- Aim for up to five tasks before the closing audit. Split a longer group where a part has an outcome
-  of its own, above all when only the rest waits for a person.
-- Place a task whose gates name `make ci-full` last before the audit when the dependencies allow it.
-  The audit can then use the same pass. Name `make ci-release` only in the last task of a change to
-  the storage design and in the audit after it.
+- Define the observable failure and the smallest check that can expose it. Include a real
+  transaction when persistence, isolation or permissions are at risk. Record any additional checks
+  the selector misses.
+- Run the group gate early for shared storage, migrations, journals, privilege changes or unclear
+  impact. If an audit waits for a person or the group spans independent deliverables, run it before
+  handing off a usable result or building on it elsewhere.
+- Keep separate checks for independent sessions, grants, constraints, upgrades and failed recovery.
+  At acceptance also exercise one connected history through normal entry points, verify independent
+  expected results and check durable inputs after replay.
+- Before merge run `make ci`. Reserve broad scale and enabled adapter acceptance for
+  `make ci-release` unless a change or explicit gate requires earlier evidence.
 - List in `Requires` only tasks whose result is used. The written order already gives the sequence, and
   a needless entry makes one missing approval, curator or account hold up unrelated work.
 - Place work that waits for a person after work of the group that does not.
