@@ -48,17 +48,20 @@ Tool-specific files contain only integration-specific routing.
 - During editing, run the smallest check for the failure. Finish with `make ci-task` and every named
   acceptance gate. Include the regression and the smallest real transaction or recovery check for
   changes that can corrupt data, even if the selector misses it. Widen uncertain impact.
-- Run `make ci-full` at group audits, before merging shared storage, format or privilege changes,
-  and before depending on an unfinished group. Reuse a recorded pass only for identical tested
-  inputs. Task counts do not schedule tests.
+- Run `make ci-full` before merging shared storage, format or privilege changes, and before depending
+  on an unfinished group. Run `make ci-release` at group audits and before a release, and nowhere else.
+  Both reuse a recorded group pass only for identical tested inputs. Task counts do not schedule tests.
 - Keep one direct check per meaningful failure. Add another level only for a distinct risk.
   Before removing coverage, name the surviving assertion and show it catches the defect.
 - Run changed heavy tests separately when the task selection did not run them. Use
-  `make test-heavy TESTS=<path>` for a specific file. Run `make ci-release` before release and
-  honor any earlier explicit gates. Skips cannot certify required behavior.
+  `make test-heavy TESTS=<path>` for a specific file. A task that needs a heavy or adapter check
+  names that check, not `make ci-release`. Skips cannot certify required behavior.
 - Prefer a unit test. Add an integration test only for behavior that needs the service, and extend an
   existing one before writing another. Follow the
   [service test rules](docs/guide/development.md#keep-service-tests-fast).
+- Service and heavy tests can run at the same time on a computer with enough memory, each run on its
+  own databases. Follow the [parallel run rules](docs/guide/development.md#parallel-runs). A weak
+  computer runs one of them at a time.
 - On a weak computer (below 24 GiB) do not start a task marked `Host: STRONG` without asking.
 - `make quality` adds coverage and a package build. Fix findings at their source; do not
   weaken checks to fit new code.

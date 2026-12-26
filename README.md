@@ -75,8 +75,8 @@ your understanding and choose improvements as the project grows.
 | `make format-md` | Rewrap long paragraphs in the Markdown files that differ from the last commit |
 | `make ci` | Run required local and CI checks |
 | `make ci-task` | Run affected checks and static rules, widening for shared or unknown impact |
-| `make ci-full` | Run CI and every test that is not heavy, for group audits |
-| `make ci-release` | Run the group gate, heavy tests and configured disposable adapters |
+| `make ci-full` | Run CI and every test that is not heavy, and record the pass |
+| `make ci-release` | For group audits and releases: the group gate or its recorded pass, heavy tests and disposable adapters |
 | `make quality` | Run CI checks, coverage, and package build |
 | `make plan-status` | Count tasks, show lane priorities, and print a session prompt for each ready lane |
 | `make plan-task TASK=<id>` | Print one open task with its rules, dependencies, and specification section |

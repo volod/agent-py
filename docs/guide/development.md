@@ -58,7 +58,8 @@ and showing that a representative defect still fails it.
 | Editing | The smallest relevant example or regression |
 | Finish a task | `make ci-task` plus named gates and any missing risk-specific checks |
 | Merge | Complete service-free `make ci` on supported Python versions |
-| Group audit | `make ci-full` on the tested inputs and the group's own boundary checks |
+| Shared storage, format or privileges | `make ci-full` before the merge |
+| Group audit | `make ci-release` on the audited inputs and the group's own boundary checks |
 | Release | `make ci-release` plus installation, upgrade, recovery and environment evidence |
 
 ### How a task selects tests
@@ -85,8 +86,9 @@ directly whenever impact is unclear.
 `make plan-status` reports whether the pass covers current inputs. The digest includes new files and
 configuration templates under `docs/`. It excludes prose and owner helpers. A change to tested
 inputs during the run prevents recording. A task that widens to a covered group run still runs
-static checks. For changed services or environment, run the gate again. Each computer keeps its own
-pass, and without one the gate runs.
+static checks, and `make ci-release` then adds only the heavy tests and adapters. For changed
+services or environment, run the gate again. Each computer keeps its own pass, and without one the
+gate runs.
 
 ### Configuring a project
 
@@ -132,6 +134,23 @@ the first tests that need it.
 - Do not test the test tooling at length. One test for each promise is enough.
 - Size parallel workers to the free memory, let tests wait while memory is short, and run heavy
   tests one at a time on a weak computer.
+
+### Parallel runs
+
+A computer with enough memory can run service tests, heavy tests and an adapter gate at the same time.
+Before a project allows it, each of these must hold:
+
+- Each run creates its own databases and drops only those. A shared server is enough.
+- Each run knows how many others share the computer, and takes only its part of the memory, the CPUs
+  and the connections. Two runs that start together otherwise count the same free memory twice.
+- The larger part goes to the run that gains from more workers. Measure the gate both ways: equal parts
+  can make it slower than running the stages in turn.
+- A test that measures time waits for the tests of the other runs too, not only for those of its own.
+- One owner starts the shared services and stops them after the last run. A run that stops a server when
+  it ends would break the others.
+- Every run has its own log, all of them finish, and one failure fails the gate.
+- A weak computer, or one whose free memory holds less than one heavy worker for each run, runs them
+  one after another without a different command.
 
 ## Direct uv commands
 
