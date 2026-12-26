@@ -206,23 +206,57 @@ not replace it.
 
 ## Discovered work
 
-Work on a task can turn up defects, ideas and questions beyond its scope boundary. Look for them:
-the boundary limits what the task changes, not what it notices. Fix defects inside the boundary as
-part of the task. Note everything else under **Discovered work** in the task record when it is
-found, with its evidence and the capability it affects, and continue the task. Before the task
-closes, give each note one outcome:
+Work on a task can turn up defects, ideas and questions beyond its scope boundary. Fix defects inside
+the boundary as part of the task. Note everything else under **Discovered work** in the task record
+when it is found, with its evidence and the capability it affects, and continue the task. Do not
+search for more outside the boundary. Before the task closes, give each note one outcome:
 
-- a forward task in the owning group with its operator problem and an acceptance check, or a new
-  acceptance check on the open task that already owns it;
+- a new acceptance check on the open task that already owns it, or a forward task with its operator
+  problem and an acceptance check when the note meets the [task threshold](#task-threshold);
 - a task with `Research: yes`, unless the
   [closed-research register](../impl/future-research.md) already answers the question and its
   reopening condition does not hold;
 - a specification change through [Choose the work contract](#choose-the-work-contract) when it
   adds or changes a product promise;
-- dropped, with one line on why.
+- dropped, with one line on why and, for a real but unreached defect, what would reopen it. This is the
+  normal outcome of a note below the threshold. When a reader of the current-state page needs to know
+  the limit, list it there as a known limitation.
 
-Link each new task ID from its note and list the new tasks in the final report so the owner can
-reorder or remove them. Change code for a note only in its own task.
+Link each new task ID from its note. In the final report, list each new task with the threshold
+condition that it meets, so the owner can reorder or remove it. Change code for a note only in its own
+task.
+
+### Task threshold
+
+A note becomes a forward task only when its evidence shows one of these:
+
+- a promise of the specification or an accepted gate is broken for input that a current source,
+  command or consumer produces;
+- data is lost, wrong or disclosed on such a path;
+- a required check fails, or passes and fails without a change.
+
+An extreme value that no source sends, a cost at a size that no declared budget or fixture reaches, an
+unused mechanism, and a gap in a check that hides no current defect are below the threshold. The owner
+can keep a task below it; record the reason in the task.
+
+A task that itself came from discovered work names the note in its `Dependencies`. When such a task is
+about documentation checks, test tooling or other project tooling, its own notes become tasks only
+after the owner approves them. List them in the final report as proposals.
+
+### Place a new task
+
+The [closing audit](#group-audits) of a capability waits for all its required work, and other tasks can
+wait for that audit. Therefore:
+
+- Put the task in the group of the capability whose promise the defect breaks, not in the group of the
+  task that found it. A shipped capability needs a new closing audit with it.
+- Place it after the planned work of that group and before its closing audit, unless a planned task
+  depends on the fix.
+- Place it before planned work only for such a dependency, or when the defect makes a required check
+  unreliable or damages data on a path in use.
+
+The plan should shrink as work is accepted. When several tasks in a row close without lowering the
+count, report it to the owner with the cause before adding more.
 
 ## Completion transition
 

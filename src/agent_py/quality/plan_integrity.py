@@ -7,6 +7,7 @@ from collections import defaultdict
 from collections.abc import Sequence
 from pathlib import Path
 
+from agent_py.quality.markdown_fences import without_fences
 from agent_py.quality.plan_dependencies import dependency_findings
 from agent_py.quality.plan_model import (
     AGENT_SECTION,
@@ -162,14 +163,14 @@ def _order_findings(capabilities: list[Capability], tasks: list[Task]) -> list[s
 
 def _plan_text_findings(plan: Path) -> list[str]:
     findings: list[str] = []
-    text = plan.read_text(encoding="utf-8")
-    for number, line in enumerate(text.splitlines(), 1):
+    lines = without_fences(plan.read_text(encoding="utf-8")).split("\n")
+    for number, line in enumerate(lines, 1):
         if _TASK_HEADING.match(line) and not _VALID_TASK_HEADING.match(line):
             findings.append(f"{PLAN_DOC}:{number}: malformed task heading")
         if _HISTORY_WORD.search(line) or _ISO_DATE.search(line):
             findings.append(f"{PLAN_DOC}:{number}: forward plan contains history or a date")
     for section in PLAN_SECTIONS:
-        if f"## {section}" not in text:
+        if f"## {section}" not in lines:
             findings.append(f"{PLAN_DOC}: missing required lane '{section}'")
     return findings
 

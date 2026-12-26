@@ -67,7 +67,7 @@ your understanding and choose improvements as the project grows.
 | Command | Purpose |
 | --- | --- |
 | `make help` | List supported workflows |
-| `make bootstrap` | Create or update the locked development environment |
+| `make bootstrap` | Create or update the locked development environment with Python 3.12, or with `PYTHON_VERSION=3.13` |
 | `make run` | Run the starter CLI |
 | `make test` | Run the unit test suite |
 | `make coverage` | Run tests with the coverage gate |
@@ -87,8 +87,8 @@ your understanding and choose improvements as the project grows.
 | `make trace <term>` / `make ask "<question>"` | Owner helpers: find where something appears, or ask a read-only agent with cited evidence |
 | `make gitct "<task name>"` | Owner helper: commit the whole tree as `<PREFIX> \| implemented <task name>`, push after confirmation and print the pull request link |
 | `make plan-diff` | List plan tasks removed, added and changed since the branch left `main` |
-| `make lint-spec-plan` | Check the capability registry, plan, and closed-research register |
-| `make lint-doc-links` | Check relative Markdown files and anchors |
+| `make lint-spec-plan` | Check the capability registry, plan, closed-research register and records index |
+| `make lint-doc-links` | Check relative Markdown files, anchors and code fences |
 | `make quality-report` | Report files over the soft size limit |
 
 Use Make targets for repeatable workflows. Direct `uv` debugging should first source

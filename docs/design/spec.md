@@ -150,7 +150,7 @@ upstream before downstream.
 | --- | --- | --- | --- | --- |
 | 1 | `reproducible-environment` | shipped | A fresh locked environment reaches the complete CI gate without manual repair | [Development guide](../guide/development.md) |
 | 2 | `project-identity` | shipped | Import, CLI, and distribution-build tests agree on the starter identity | [Starter identity](../guide/development.md#starter-identity) |
-| 3 | `documentation-integrity` | shipped | Link, registry-plan, lane, metadata, ordering, prerequisite, group audit, forward-language and closed-research checks pass on fixtures and the repository tree | [Documentation checks](../guide/development.md#documentation-checks) |
+| 3 | `documentation-integrity` | shipped | Link, registry-plan, lane, metadata, ordering, prerequisite, group audit, forward-language, closed-research, records-index and code-fence checks pass on fixtures and the repository tree | [Documentation checks](../guide/development.md#documentation-checks) |
 
 ## Extending This Specification
 

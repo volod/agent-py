@@ -7,9 +7,9 @@ import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
-from agent_py.quality.plan_brief import RECORDS_DIR
 from agent_py.quality.plan_integrity import PLAN_DOC
 from agent_py.quality.plan_model import Task, parse_tasks
+from agent_py.quality.record_index import RECORDS_DIR
 
 DEFAULT_BRANCH = "main"
 

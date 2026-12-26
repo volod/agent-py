@@ -4,6 +4,8 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from agent_py.quality.markdown_fences import without_fences
+
 REGISTRY_HEADING = "## Capability Registry"
 AGENT_SECTION = "Agent Implementation Tasks"
 HUMAN_SECTION = "Human-Assisted Tasks"
@@ -72,7 +74,7 @@ def read_registry(spec: Path) -> list[Capability]:
     """Read capability rows in their declared implementation order."""
     capabilities: list[Capability] = []
     inside_registry = False
-    for line in spec.read_text(encoding="utf-8").splitlines():
+    for line in without_fences(spec.read_text(encoding="utf-8")).split("\n"):
         if line.startswith("## "):
             inside_registry = line.strip() == REGISTRY_HEADING
             continue
@@ -103,13 +105,7 @@ def parse_tasks(content: str) -> list[Task]:
     section = ""
     group = ""
     current: Task | None = None
-    fenced = False
-    for line in content.splitlines():
-        if line.lstrip().startswith("```"):
-            fenced = not fenced
-            continue
-        if fenced:
-            continue
+    for line in without_fences(content).split("\n"):
         section_match = _SECTION.match(line)
         if section_match and not line.startswith("###"):
             section = section_match.group("title")
