@@ -124,8 +124,8 @@ human handoff. Never claim a model switch or a run that did not happen.
 > that could pass with broken behavior. Reproduce failures. Verify the spec audit findings were
 > resolved. Give location, impact, failing example and a verification step for each finding.
 
-Run `make ci-full` before the verdicts, unless the recorded pass covers the current content, and
-`make ci-release` before a release. Record the revision, reviewer model and effort when known,
+Run `make ci-release` before the verdicts and before a release. It reuses a recorded group pass that
+covers the current content. Record the revision, reviewer model and effort when known,
 commands, outcomes, skipped checks and both verdicts in the relevant task records. The owner checks
 independence and reproduces material claims. For each blocker, keep the audit open, add a
 prerequisite fix task or fix it within scope, then rerun the affected tests and independent review.

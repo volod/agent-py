@@ -25,7 +25,9 @@ def test_each_gate_selects_its_tiers() -> None:
     assert _selections("task-unit") == [UNIT]
     assert _selections("task-local") == ["not heavy"]
     assert _selections("ci-full") == [UNIT, INTEGRATION]
-    assert _selections("ci-release") == [UNIT, INTEGRATION, HEAVY]
+    # The group gate runs inside the task gate, which reuses a recorded pass.
+    assert _selections("ci-release") == [HEAVY]
+    assert "tests.task_gate --group" in _dry_run("ci-release")
 
 
 def test_the_task_gate_runs_only_named_tests_and_the_full_suite_records_its_pass() -> None:

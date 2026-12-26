@@ -27,7 +27,12 @@ test-group: ## Require the project history when service tests exist
 ci-full: full-suite-start ci test-group ## Record service-free and group checks
 	@"$(PY)" -m agent_py.quality.full_suite record --root "$(PROJECT_ROOT)" --data-dir "$(DATA_ROOT)"
 
-ci-release: ci-full ## Run the group gate and every configured heavy test
+# Reuses a group pass that tested the same content, as ci-task does.
+.PHONY: group-gate
+group-gate:
+	@"$(PY)" -m tests.task_gate --group --data-dir "$(DATA_ROOT)"
+
+ci-release: group-gate ## Run the group gate, unless its recorded pass covers the content, and every configured heavy test
 	@$(LOCAL_PYTEST) --require-runs=release -m "$(HEAVY_TESTS)"
 	@"$(PY)" -m tests.task_gate --adapters
 
