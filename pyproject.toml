@@ -17,12 +17,13 @@ classifiers = [
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
 ]
-dependencies = []
+dependencies = [
+  "markdown-it-py>=4,<5",
+]
 
 [project.optional-dependencies]
 dev = [
   "complexipy==6.0.0",
-  "markdown-it-py>=4,<5",
   "mypy>=1.15,<2",
   "pymarkdownlnt>=0.9.32,<1",
   "pytest>=8,<10",

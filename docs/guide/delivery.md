@@ -129,8 +129,9 @@ Run `make ci-full` before the verdicts, unless the recorded pass covers the curr
 commands, outcomes, skipped checks and both verdicts in the relevant task records. The owner checks
 independence and reproduces material claims. For each blocker, keep the audit open, add a
 prerequisite fix task or fix it within scope, then rerun the affected tests and independent review.
-A changed requirement goes back to the spec. Track accepted nonblocking refinements separately with
-an owner. Only close with evidence for both verdicts and any requested human authorization.
+A changed requirement goes back to the spec. Track nonblocking findings that meet the
+[task threshold](planning-workflow.md#task-threshold) separately with an owner, and record why the
+others were dropped. Only close with evidence for both verdicts and any requested human authorization.
 
 ## Learning path for maintainers
 

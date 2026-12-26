@@ -10,12 +10,13 @@ lint-md: format-md ## Format changed Markdown, lint all of it, and then validate
 	@"$(PY)" -m pymarkdown scan -r README.md AGENTS.md CLAUDE.md GEMINI.md docs
 	@$(MAKE) --no-print-directory lint-doc-links
 
-lint-doc-links: ## Check that relative Markdown links and anchors resolve
+lint-doc-links: ## Check that relative Markdown links and anchors resolve and code fences close
 	@"$(PY)" -m agent_py.quality.doc_links --root "$(PROJECT_ROOT)"
 
-lint-spec-plan: ## Check capability registry, plan tasks, and the closed-research register
+lint-spec-plan: ## Check capability registry, plan tasks, closed-research register and records index
 	@"$(PY)" -m agent_py.quality.plan_integrity --root "$(PROJECT_ROOT)"
 	@"$(PY)" -m agent_py.quality.research_register --root "$(PROJECT_ROOT)"
+	@"$(PY)" -m agent_py.quality.record_index --root "$(PROJECT_ROOT)"
 
 plan-status: ## Count tasks by lane and status and show priority and next-task prompts
 	@"$(PY)" -m agent_py.quality.plan_summary --root "$(PROJECT_ROOT)" \

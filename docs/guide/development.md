@@ -14,6 +14,11 @@ make doctor
 make run
 ```
 
+`make bootstrap` creates `.venv` from the lockfile with the development tools and Python 3.12, whatever
+Python the system has. uv downloads that version when it is missing. For another supported version, name
+it: `make bootstrap PYTHON_VERSION=3.13`. Make targets use this environment. Run the installed plan
+command from it with `.venv/bin/agent-py-plan`.
+
 The lockfile is committed. After changing dependencies in `pyproject.toml`, run `make lock` and
 include the resulting `uv.lock` change.
 
@@ -227,8 +232,8 @@ manual prerequisites before taking a task.
 `make plan-prompt LANE=agent|human` (or `agent-py-plan prompt <lane>`) prints only that prompt for
 an agent CLI. `plan_prompt.py` keeps one template per lane and fills in only the task ID, so a
 hand-edited task cannot break it. The prompt sends the agent to `make plan-task`, the project rules
-and [discovered work](planning-workflow.md#discovered-work). A lane with no ready task gets no
-prompt, and `plan-prompt` exits with status 1.
+and the [threshold for new tasks](planning-workflow.md#task-threshold). A lane with no ready task
+gets no prompt, and `plan-prompt` exits with status 1.
 
 `make plan-diff` (or `agent-py-plan diff [BASE]`) compares the plan at a Git revision with the working
 tree by task ID. `plan_diff.py` lists removed tasks with their task records, added tasks, and
@@ -252,6 +257,10 @@ The brief goes to standard output. An unknown ID exits with status 1 and names c
 with integrity findings is still printed, with a warning. `markdown_sections.py` splits a document
 into headings and line ranges for this command and for the link check.
 
+The plan and documentation commands read Markdown with `markdown-it-py`, the one runtime dependency of
+the template. `tests/test_installed_commands.py` fails when an installed command imports a package that
+only the `dev` extra installs.
+
 `make lint-spec-plan` also runs `research_register.py` over the
 [closed-research register](../impl/future-research.md). It reports, with the register line:
 
@@ -268,6 +277,21 @@ forward-language check does not read the register, which records history by desi
 `make plan-status` does not read it either. Reviewers judge whether a reopening condition is a
 number or a change in the world.
 
+`make lint-spec-plan` also runs `record_index.py` over the
+[task records](../impl/records/README.md). It reports, with the record name:
+
+- a record without an index row, and a row whose link is not a record;
+- a sequence that two records or two rows use, a row whose sequence differs from its record, and a row
+  out of sequence order;
+- a record name without a four-digit sequence, and a row without a sequence or without exactly one
+  link;
+- an index without its table, and a numbered row outside it. Comments and fenced code do not count;
+- a next unused sequence that is not one above the highest used one. `make plan-task` names a new
+  record by the same rule.
+
+A row can link its record inline or by reference. A number that no record and no row uses is not a
+finding. The check does not read the records themselves.
+
 `make format-md` uses `markdown_format.py` to rewrap long paragraphs in the Markdown files that
 differ from the last commit, including new ones. `make format` and `make lint-md` run it, so
 `make ci` does too. It never opens unchanged files, so a clean checkout such as the one in GitHub
@@ -280,10 +304,31 @@ A file is written only when the rendered document stays the same; otherwise the 
 warning and the lint reports the long line.
 
 `make lint-doc-links` uses `doc_links.py` to validate relative links and heading anchors before a
-Git commit is required. It follows links that wrap over lines and ignores fenced code. Fixtures in
-`tests/quality/` exercise the failure cases of every check, including invalid task graphs,
-cross-lane scheduling, and refused register shapes, rather than only asserting that the repository
-passes.
+Git commit is required. It reads each document as rendered Markdown and reports, with the document
+and line:
+
+- an inline link or image whose file or heading is missing;
+- a link definition, `[label]: target`, whose file or heading is missing. It is reported once at its
+  own line, whether or not a reference uses it;
+- a reference, `[text][label]` or `[label][]`, without a definition in the same document;
+- a code fence that never closes, at the line where it opens. It turns the rest of the page, list item
+  or quotation into code. A closing line has the same mark as the opening one, is at least as long and
+  has no other text.
+
+External links are not checked. Code, comments and footnote marks give no finding, and neither does
+a single bracketed word, which Markdown shows as text when nothing defines it. Brackets directly
+after a word, as in `matrix[0][1]`, count as an index when their label has no definition.
+Put other adjacent brackets that are not a link, such as `[a-z][0-9]`, in a code span.
+`record_index.py` resolves the links of its rows by the same rule.
+
+`markdown_fences.py` holds the one rule for fenced code: backtick, tilde and nested fences, as the
+rendered document shows them. The link check uses it for headings, so a link to a heading in a fence
+is a missing anchor. The plan, specification, register and index checks use it to skip fenced
+headings, fields and rows. Fenced text still counts as the content of a register part.
+
+Fixtures in `tests/quality/` exercise the failure cases of every check, including invalid task
+graphs, cross-lane scheduling, and refused register shapes, rather than only asserting that the
+repository passes.
 
 ## Agent instructions
 
