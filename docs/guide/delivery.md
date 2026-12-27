@@ -46,8 +46,7 @@ A reusable request for the implementer follows.
 
 For uninterrupted work, `make plan-status` prints a shorter request for the next ready task in each
 lane, and `make agent` starts an agent session on it that stays open for follow-up. It sends the
-agent to `make plan-task` and asks it to note
-[discovered work](planning-workflow.md#discovered-work) instead of widening the task.
+agent to `make plan-task` and requires a verified fix or a linked plan task for each [finding](planning-workflow.md#discovered-work).
 
 ## Contracts before consumers
 
@@ -125,13 +124,14 @@ the code, a fresh subagent gives the independent view: follow the [group review]
 > resolved. Give location, impact, failing example and a verification step for each finding.
 
 Run `make ci-release` before the verdicts and before a release. It reuses a recorded group pass that
-covers the current content. Record the revision, reviewer model and effort when known,
-commands, outcomes, skipped checks and both verdicts in the relevant task records. The owner checks
+covers the current content. Record the revision, reviewer model and effort when known, commands,
+outcomes, skipped checks and both verdicts in the relevant task records. The owner checks
 independence and reproduces material claims. For each blocker, keep the audit open, add a
 prerequisite fix task or fix it within scope, then rerun the affected tests and independent review.
-A changed requirement goes back to the spec. Track nonblocking findings that meet the
-[task threshold](planning-workflow.md#task-threshold) separately with an owner, and record why the
-others were dropped. Only close with evidence for both verdicts and any requested human authorization.
+A changed requirement goes back to the spec. Fix and verify nonblocking findings or link each to a
+plan task with an owner and acceptance check under
+[discovered work](planning-workflow.md#discovered-work). Only close with evidence for both verdicts
+and any requested human authorization.
 
 ## Learning path for maintainers
 

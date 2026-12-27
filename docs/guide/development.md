@@ -258,8 +258,8 @@ manual prerequisites before taking a task.
 `make plan-status` ends with a session prompt for the next ready task in each lane, and
 `make plan-prompt LANE=agent|human` (or `agent-py-plan prompt <lane>`) prints only that prompt for
 an agent CLI. `plan_prompt.py` keeps one template per lane and fills in only the task ID, so a
-hand-edited task cannot break it. The prompt sends the agent to `make plan-task`, the project rules
-and the [threshold for new tasks](planning-workflow.md#task-threshold). A lane with no ready task
+hand-edited task cannot break it. Both prompts require a verified fix or a linked plan task with an
+acceptance check for each [finding](planning-workflow.md#discovered-work). A lane with no ready task
 gets no prompt, and `plan-prompt` exits with status 1.
 
 `make plan-diff` (or `agent-py-plan diff [BASE]`) compares the plan at a Git revision with the working
