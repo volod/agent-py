@@ -19,9 +19,7 @@ Use the [worked group](plan-example.md) for a complete spec and plan example.
   capability and plan its work before editing production code. Amend the owning section when
   changing an existing product promise.
 
-Review findings against the work contract. Fix in-scope findings, attach concrete follow-up to
-the owning open task or create one, and route new capabilities through the specification. Include
-observed behavior, impact, and an acceptance check when scheduling an unfixed bug.
+Follow [Discovered work](#discovered-work) for findings during planned work, direct requests and reviews.
 
 ## Task lanes
 
@@ -223,42 +221,41 @@ for the whole group.
 
 ## Discovered work
 
-Work on a task can turn up defects, ideas and questions beyond its scope boundary. Fix defects inside
-the boundary as part of the task. Note everything else under **Discovered work** in the task record
-when it is found, with its evidence and the capability it affects, and continue the task. Do not
-search for more outside the boundary. Before the task closes, give each note one outcome:
+Record each bug, issue or problematic corner case under **Discovered work** in the task record as
+soon as you find it. Give it a stable ID. Capture the affected capability and code path, the input
+or steps that trigger it, expected and observed behavior, evidence and impact. For direct work
+without a record, put this context in the owning plan task or the report of the verified fix. Stay
+within the requested scope.
 
-- a new acceptance check on the open task that already owns it, or a forward task with its operator
-  problem and an acceptance check when the note meets the [task threshold](#task-threshold);
-- a task with `Research: yes`, unless the
-  [closed-research register](../impl/future-research.md) already answers the question and its
-  reopening condition does not hold;
-- a specification change through [Choose the work contract](#choose-the-work-contract) when it
-  adds or changes a product promise;
-- dropped, with one line on why and, for a real but unreached defect, what would reopen it. This is the
-  normal outcome of a note below the threshold. When a reader of the current-state page needs to know
-  the limit, list it there as a known limitation.
+Before closing, give every finding one of two outcomes.
 
-Link each new task ID from its note. In the final report, list each new task with the threshold
-condition that it meets, so the owner can reorder or remove it. Change code for a note only in its own
-task.
+- **Fixed and verified.** Fix in-scope issues in the current task. For a bug, start with a failing
+  regression test. Record the change and the check that now passes.
+- **Tracked in the forward plan.** For every unresolved finding, create a task in the
+  [forward plan](../impl/plan.md) or update the open task that already owns it. Preserve the
+  evidence and add a concrete acceptance check for each finding. Split independent fixes when they
+  need different owners or gates. Link the task ID from the finding and cite the record and finding
+  ID in the task's `Dependencies` when available.
+
+Report each finding with its verification result or the new or updated task ID. A follow-up cannot
+satisfy a failing acceptance gate. Keep the affected task open until its gates pass.
 
 ### Task threshold
 
-A note becomes a forward task only when its evidence shows one of these:
+Every unresolved issue requires plan work, including minor defects, unusual inputs, intermittent
+failures, gaps in checks and issues found while fixing tooling. Severity and likelihood guide
+priority. Never drop a finding or leave it only in a record, a known limitation or a proposal.
 
-- a promise of the specification or an accepted gate is broken for input that a current source,
-  command or consumer produces;
-- data is lost, wrong or disclosed on such a path;
-- a required check fails, or passes and fails without a change.
+If the cause or fix is unclear, plan an investigation with the evidence, a reproduction attempt and
+a check that will resolve the question. A passing retry alone does not disprove a failure. Close a
+false alarm only with evidence showing why the reported problem cannot occur or why the behavior is
+correct.
 
-An extreme value that no source sends, a cost at a size that no declared budget or fixture reaches, an
-unused mechanism, and a gap in a check that hides no current defect are below the threshold. The owner
-can keep a task below it; record the reason in the task.
-
-A task that itself came from discovered work names the note in its `Dependencies`. When such a task is
-about documentation checks, test tooling or other project tooling, its own notes become tasks only
-after the owner approves them. List them in the final report as proposals.
+If a well-supported negative result is acceptable, use `Research: yes` and follow
+[Closed research](#closed-research). For a new product promise, follow
+[Choose the work contract](#choose-the-work-contract). A feature idea alone is not a defect. If an
+issue needs a human decision, track that decision in the plan and keep the issue linked until
+resolved.
 
 ### Place a new task
 
@@ -272,8 +269,8 @@ wait for that audit. Therefore:
 - Place it before planned work only for such a dependency, or when the defect makes a required check
   unreliable or damages data on a path in use.
 
-The plan should shrink as work is accepted. When several tasks in a row close without lowering the
-count, report it to the owner with the cause before adding more.
+If several tasks close without reducing the count, report the cause. Always track unresolved
+findings regardless of task counts.
 
 ## Completion transition
 
