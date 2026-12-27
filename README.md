@@ -74,7 +74,7 @@ your understanding and choose improvements as the project grows.
 | `make format` | Apply Ruff formatting and format changed Markdown |
 | `make format-md` | Rewrap long paragraphs in the Markdown files that differ from the last commit |
 | `make ci` | Run required local and CI checks |
-| `make ci-task` | Run affected checks and static rules, widening for shared or unknown impact |
+| `make ci-task` | Run affected checks and static rules, with every unit test and named service case for shared or unknown impact |
 | `make ci-full` | Run CI and every test that is not heavy, and record the pass |
 | `make ci-release` | For group audits and releases: the group gate or its recorded pass, heavy tests and disposable adapters |
 | `make quality` | Run CI checks, coverage, and package build |

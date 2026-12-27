@@ -18,8 +18,8 @@ lint: ## Run Ruff lint checks
 typecheck: ## Run mypy over production code
 	@"$(VENV)/bin/mypy" --python-version "$(PYTHON_VERSION)"
 
-test: ## Run the unit tests, the set that GitHub Actions runs
-	@"$(PY)" -m pytest $(PYTEST_CACHE) -m "$(UNIT_TESTS)"
+test: ## Run the unit tests in parallel, the set that GitHub Actions runs
+	@"$(PY)" -m pytest $(PYTEST_CACHE) $(PARALLEL) -m "$(UNIT_TESTS)"
 
 test-integration: ## Run every test that needs a local service and is not heavy (TESTS=<path>)
 	@$(LOCAL_PYTEST) -m "$(INTEGRATION_TESTS)" $(TESTS)
@@ -32,7 +32,7 @@ test-task: ## Run affected tests for the working tree (BASE=<revision>)
 	@"$(PY)" -m tests.task_gate --data-dir "$(DATA_ROOT)" --base "$(BASE)"
 
 task-unit:
-	@"$(PY)" -m pytest $(PYTEST_CACHE) --require-runs=task -m "$(UNIT_TESTS)" "@$$TASK_LIST"
+	@"$(PY)" -m pytest $(PYTEST_CACHE) $(PARALLEL) --require-runs=task -m "$(UNIT_TESTS)" "@$$TASK_LIST"
 
 task-heavy:
 	@$(LOCAL_PYTEST) --require-runs=task -m "heavy" "@$$TASK_LIST"
@@ -41,7 +41,7 @@ task-local:
 	@$(LOCAL_PYTEST) --require-runs=task -m "not heavy" "@$$TASK_LIST"
 
 coverage: ## Run the unit tests and enforce the coverage floor
-	@"$(PY)" -m pytest $(PYTEST_CACHE) -m "$(UNIT_TESTS)" --cov=agent_py --cov-report=term-missing
+	@"$(PY)" -m pytest $(PYTEST_CACHE) $(PARALLEL) -m "$(UNIT_TESTS)" --cov=agent_py --cov-report=term-missing
 
 complexity-gate: ## Fail on Radon D-or-worse or cognitive complexity above 15
 	@output="$$($(VENV)/bin/radon cc src tests -s -n D)"; \

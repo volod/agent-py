@@ -6,13 +6,17 @@
 CI_CHECKS := format-check lint typecheck complexity-gate shell-lint-gate lint-md \
 	lint-spec-plan
 
-ci-checks: $(CI_CHECKS) ## Run every static check of the CI gate
+# The checks run at the same time. Markdown is formatted first, so that no check reads a file while it
+# changes. The output of each check stays together where make supports it.
+ci-checks: format-md ## Run every static check of the CI gate at the same time
+	@$(MAKE) --no-print-directory --jobs --keep-going \
+		$(if $(filter output-sync,$(.FEATURES)),--output-sync=target) $(CI_CHECKS)
 
 ci: ci-checks test ## Run the required local and GitHub CI gate
 
 ci-github: ci ## Explicit GitHub Actions entrypoint
 
-ci-task: ## Check affected behavior and static rules, widening for shared inputs
+ci-task: ## Check affected behavior and static rules, with every unit test for shared inputs
 	@"$(PY)" -m tests.task_gate --checks --data-dir "$(DATA_ROOT)" --base "$(BASE)"
 
 # The content that the full suite starts on; its pass holds only for that content.
