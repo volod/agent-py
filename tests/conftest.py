@@ -5,7 +5,7 @@
 
 import pytest
 
-pytest_plugins = ("tests.gate_evidence",)
+pytest_plugins = ("tests.gate_evidence", "tests.parallel_runs")
 
 MARKERS = {
     "integration": "needs a local service such as a database; runs only locally",

@@ -58,7 +58,6 @@ and showing that a representative defect still fails it.
 | Editing | The smallest relevant example or regression |
 | Finish a task | `make ci-task` plus named gates and any missing risk-specific checks |
 | Merge | Complete service-free `make ci` on supported Python versions |
-| Shared storage, format or privileges | `make ci-full` before the merge |
 | Group audit | `make ci-release` on the audited inputs and the group's own boundary checks |
 | Release | `make ci-release` plus installation, upgrade, recovery and environment evidence |
 
@@ -78,9 +77,8 @@ tests in changed files run separately. A missing case or a skipped required test
 Use the selection as a minimum. Run the actual regression even when its file did not change. For
 persistence, permissions or concurrency, verify the smallest real failure across that boundary.
 Update the map when ownership changes. Unmapped inputs, shared fixtures, deleted tests, migrations,
-shared contracts, journals and an empty diff widen to the group gate. Before an unfinished group
-hands off a result or another group builds on it, run the group gate early. Use the full gate
-directly whenever impact is unclear.
+shared contracts, journals and an empty diff select every unit test and every named transaction case.
+The other service tests run in the group gate, at the group audit.
 
 `make ci-full` records a successful run in `$DATA_DIR/cache/full-suite.json`, outside Git.
 `make plan-status` reports whether the pass covers current inputs. The digest includes new files and
@@ -132,10 +130,20 @@ the first tests that need it.
 - Lock the tables before emptying them in a transaction that also changes their grants. Otherwise it
   can deadlock with PostgreSQL's automatic `ANALYZE`.
 - Do not test the test tooling at length. One test for each promise is enough.
-- Size parallel workers to the free memory, let tests wait while memory is short, and run heavy
-  tests one at a time on a weak computer.
+- Size parallel workers to the CPUs and the free memory, let tests wait while memory is short, and run
+  heavy tests one at a time on a weak computer.
+- Let the limits of the service follow the computer too. PostgreSQL allows 100 connections by default.
+  With 6 for each worker, every computer stops at 15 workers, however many CPUs it has. Set
+  `max_connections` from the CPU count when the service starts, and check that its lock table fits.
+- Turn on parallel service tests with `SERVICE_PARALLEL` in `make/config.mk` only after each process
+  has databases of its own.
 
 ### Parallel runs
+
+Unit tests run in parallel processes (pytest-xdist). `tests/parallel_runs.py` starts one for each CPU
+that has 0.5 GiB of free memory, so a larger computer uses its resources without a setting. The run
+prints the count. `PYTEST_WORKERS=<n>` overrides it and `PYTEST_WORKERS=0` runs one process. Give each
+test its own files and no order.
 
 A computer with enough memory can run service tests, heavy tests and an adapter gate at the same time.
 Before a project allows it, each of these must hold:

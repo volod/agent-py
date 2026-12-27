@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from agent_py.quality.task_policy import BOUNDARIES
 from agent_py.quality.task_tests import ChangeError, changed_paths, task_tests
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,7 +20,11 @@ def test_prose_needs_no_test_but_executable_inputs_do() -> None:
         "tests/test_deleted.py",
         "pyproject.toml",
     ):
-        assert task_tests(ROOT, [path]).mode == "full"
+        choice = task_tests(ROOT, [path, "tests/test_cli.py"])
+        assert (choice.mode, choice.units) == ("broad", ("tests",))
+        assert choice.files == ("tests/test_cli.py",)
+        assert set(choice.boundaries) == {case for cases in BOUNDARIES.values() for case in cases}
+    assert task_tests(ROOT, []).mode == "broad"
 
 
 def test_unit_edit_and_changed_regression_need_no_unrelated_service() -> None:

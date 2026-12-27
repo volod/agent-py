@@ -9,12 +9,13 @@ from agent_py.quality.plan_model import AGENT_SECTION, HUMAN_SECTION
 
 AGENT_PROMPT = (
     "Implement plan task `{task}`. Run `make plan-task TASK={task}` and treat its output as the "
-    'contract. Follow AGENTS.md "Start work" and "Finish work", including the independent task '
-    "review. Record findings outside the task scope as Discovered work in the task record. Add a "
-    "plan task only for a finding that meets the task threshold in "
-    "docs/guide/planning-workflow.md, and drop the others with a reason. Stop and report if a "
-    "dependency is unmet. Report gate results, the review verdict, skipped gates, task counts "
-    "before and after, and each new task with the threshold condition it meets. Do not commit."
+    'contract. Follow AGENTS.md "Start work" and "Finish work". '
+    "Start an independent review only when the task is a group audit. Record findings outside the "
+    "task scope as Discovered work in the task record. Add a plan task only for a finding that "
+    "meets the task threshold in docs/guide/planning-workflow.md, and drop the others with a "
+    "reason. Stop and report if a dependency is unmet. Report gate results, skipped gates, the "
+    "review verdict of an audit, task counts before and after, and each new task with the "
+    "threshold condition it meets. Do not commit."
 )
 
 HUMAN_PROMPT = (
