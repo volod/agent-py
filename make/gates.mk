@@ -8,7 +8,7 @@ CI_CHECKS := format-check lint typecheck complexity-gate shell-lint-gate lint-md
 
 # The checks run at the same time. Markdown is formatted first, so that no check reads a file while it
 # changes. The output of each check stays together where make supports it.
-ci-checks: format-md ## Run every static check of the CI gate at the same time
+ci-checks: env-check format-md ## Run every static check of the CI gate at the same time
 	@$(MAKE) --no-print-directory --jobs --keep-going \
 		$(if $(filter output-sync,$(.FEATURES)),--output-sync=target) $(CI_CHECKS)
 

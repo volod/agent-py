@@ -14,6 +14,9 @@ Tool-specific files contain only integration-specific routing.
 - **Paths:** Never hardcode machine-specific absolute paths. Resolve from the project root and
   honor `.env` and `DATA_DIR`.
 - **Secrets:** Never commit credentials or include them in logs, tests, fixtures, or documentation.
+- **Earlier formats:** Follow the
+  [compatibility policy](docs/guide/delivery.md#choose-a-compatibility-policy). For unreleased,
+  disposable data add no code that reads an earlier format. Change the format and rebuild the data.
 - **Dependencies:** Add the smallest justified dependency. Update `uv.lock` in the same change.
 
 ## Code organization
@@ -82,6 +85,8 @@ Tool-specific files contain only integration-specific routing.
 - For a planned task that changes code, list its
   [failure cases](docs/guide/planning-workflow.md#failure-cases) in the record before coding and
   write their tests first.
+- Keep the planned work to the scope boundary of the task and test the behavior that it promises. Do
+  not search outside it for more, but resolve every issue that you meet there.
 - Fixes and maintenance can start directly when the request defines the scope. For new capabilities
   or changes to product promises, follow the [planning workflow](docs/guide/planning-workflow.md)
   before implementation.
@@ -107,10 +112,21 @@ Tool-specific files contain only integration-specific routing.
 - Capture every bug, issue or corner case as
   [discovered work](docs/guide/planning-workflow.md#discovered-work) while the context is fresh.
   Include the trigger, evidence, impact and expected behavior.
-- Fix and verify in-scope findings. Before closing, create a [plan task](docs/impl/plan.md) for
-  every unresolved finding or update the open task that already owns it. Include the evidence and an
-  acceptance check in the plan. Link and report each task ID or verified fix. Never drop a finding
-  or leave it only in documentation, even if rare, minor or outside scope.
+- Before closing, [fix or plan](docs/guide/planning-workflow.md#fix-it-now-or-plan-it) every finding.
+  Fix and verify in-scope findings, and small ones outside the scope, in the current task. Collect the
+  others in a bugfix [plan task](docs/impl/plan.md) of at most medium size, or add them to the open
+  task that owns them, with the evidence and an acceptance check for each. Report each task ID or
+  verified fix. Never drop a finding or leave it only in a record, a page or a report for a person to
+  remember, even if rare, minor or outside scope.
+- When a decision needs a person, [ask the operator at once](docs/guide/planning-workflow.md#ask-for-a-decision)
+  with the options, a recommendation and the option to create a human task. Create that task when they
+  choose it or cannot answer. Do not leave decisions for the final report.
+- Plan a finding by its [root cause](docs/guide/planning-workflow.md#find-the-root-cause). Findings
+  with one cause get one task that settles the rule for every case. Behavior that nothing uses is
+  removed or refused, not extended for each unusual input. After repeated findings in one capability
+  review its design before the next fix.
+- Change workflow rules, prompts and plan tools only in a change of their own, with the reason in a
+  record.
 - When research closes negative, add its section to the
   [closed-research register](docs/impl/future-research.md) in the same change.
 - Run the relevant gates above. Report failures and skipped gates explicitly. Leave unresolved
