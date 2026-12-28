@@ -10,6 +10,7 @@ from agent_py.quality.full_suite import AUDIT_COMMAND, is_covered
 from agent_py.quality.host import is_weak, total_memory
 from agent_py.quality.markdown_sections import Section, read_sections
 from agent_py.quality.plan_dependencies import prerequisites
+from agent_py.quality.plan_design import design_review_line, design_reviews
 from agent_py.quality.plan_integrity import PLAN_DOC, SPEC_DOC, integrity_findings
 from agent_py.quality.plan_model import PLAN_SECTIONS, Task, read_tasks
 from agent_py.quality.record_index import RECORDS_DIR, next_sequence, record_sequences
@@ -193,6 +194,10 @@ def task_brief(project_root: Path, identifier: str, data_dir: Path | None = None
     findings = integrity_findings(root)
     if findings:
         blocks.append(f"WARNING: the plan has {len(findings)} finding(s); run make lint-spec-plan")
+    reviews = design_reviews(plan.tasks)
+    area = (task.serves or "", task.group)
+    if area in reviews:
+        blocks.append(f"NOTE: {design_review_line({area: reviews[area]})}")
     blocks += [
         f"## Rules for every task ({PLAN_DOC.as_posix()})\n\n{plan.rules()}",
         f"## Task ({_where(PLAN_DOC, section)})\n\n{section.text}",

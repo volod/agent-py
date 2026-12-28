@@ -46,6 +46,7 @@ def test_owner_approval_unlocks_the_closing_task(tmp_path: Path) -> None:
         "agent lane: 0",
         "human lane: 2",
         "statuses: HUMAN-GATED=2",
+        "tasks from discovered work: 0",
         "full suite: no pass recorded, required at group audit",
         "computer: strong, unknown memory; tasks that need a strong one: 0",
         "priority agent task: none",

@@ -1,13 +1,17 @@
 # Locked environment, installed package identity, and distributions.
 ##@ Environment
 
-.PHONY: bootstrap venv lock doctor run build
+.PHONY: bootstrap venv env-check lock doctor run build
 
 bootstrap: ## Create/update .venv from uv.lock with development tools
 	@command -v uv >/dev/null 2>&1 || { echo "ERROR: uv is required"; exit 1; }
 	@$(WITH_ENV) uv sync --locked --extra dev --python "$(PYTHON_VERSION)"
 
 venv: bootstrap ## Alias for bootstrap
+
+env-check: ## Check that .venv matches uv.lock
+	@$(WITH_ENV) uv sync --frozen --extra dev --python "$(PYTHON_VERSION)" --check >/dev/null 2>&1 || \
+		{ echo "ERROR: $(VENV) does not match uv.lock; run make bootstrap"; exit 1; }
 
 lock: ## Refresh uv.lock after dependency changes
 	@$(WITH_ENV) uv lock

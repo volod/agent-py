@@ -17,6 +17,8 @@ lint-spec-plan: ## Check capability registry, plan tasks, closed-research regist
 	@"$(PY)" -m agent_py.quality.plan_integrity --root "$(PROJECT_ROOT)"
 	@"$(PY)" -m agent_py.quality.research_register --root "$(PROJECT_ROOT)"
 	@"$(PY)" -m agent_py.quality.record_index --root "$(PROJECT_ROOT)"
+	@"$(PY)" -m agent_py.quality.record_outcomes --root "$(PROJECT_ROOT)"
+	@"$(PY)" -m agent_py.quality.known_limits --root "$(PROJECT_ROOT)"
 
 plan-status: ## Count tasks by lane and status and show priority and next-task prompts
 	@"$(PY)" -m agent_py.quality.plan_summary --root "$(PROJECT_ROOT)" \
